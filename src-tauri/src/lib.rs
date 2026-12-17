@@ -49,6 +49,7 @@ pub fn run() {
             files::read_text,
             files::write_text,
             files::save_image,
+            files::unique_path,
             files::save_project,
             files::open_project,
             export::detect_encoders,

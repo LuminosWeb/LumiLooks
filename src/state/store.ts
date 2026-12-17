@@ -55,6 +55,15 @@ export interface AppState {
   theme: 'dark' | 'light';
   leftCollapsed: boolean;
   rightCollapsed: boolean;
+  mediaCollapsed: boolean;
+  timelineCollapsed: boolean;
+  /** Preview only: draws the motion blur vectors. */
+  showVectors: boolean;
+  /** Playback only (fullscreen player): never changes the exported audio. */
+  muted: boolean;
+  playbackVolume: number;
+  /** Media selected for a batch export. */
+  exportSelection: string[];
   workspace: Workspace;
   fullscreen: boolean;
   bundled: Preset[];
@@ -69,7 +78,7 @@ export interface AppState {
   undo: { canUndo: boolean; canRedo: boolean };
   dragging: boolean;
   toast: ToastState | null;
-  dialog: null | 'export' | 'help';
+  dialog: null | 'export' | 'help' | 'batch';
 }
 
 export const readStored = <T,>(key: string, fallback: T): T => {
@@ -99,6 +108,12 @@ export const useStore = create<AppState>(() => ({
   theme: readStored<string>('lumilooks.theme', 'dark') === 'light' ? 'light' : 'dark',
   leftCollapsed: readStored<boolean>('lumilooks.leftCollapsed', false) === true,
   rightCollapsed: readStored<boolean>('lumilooks.rightCollapsed', false) === true,
+  mediaCollapsed: readStored<boolean>('lumilooks.mediaCollapsed', false) === true,
+  timelineCollapsed: readStored<boolean>('lumilooks.timelineCollapsed', false) === true,
+  showVectors: false,
+  muted: false,
+  playbackVolume: Math.max(0, Math.min(100, Number(readStored<number>('lumilooks.playbackVolume', 100)) || 0)),
+  exportSelection: [],
   workspace: 'grade',
   fullscreen: false,
   bundled: [],

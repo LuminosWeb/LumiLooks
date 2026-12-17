@@ -15,8 +15,10 @@ const roundTo = (v: number, step: number) => Number((Math.round(v / step) * step
 export interface SliderProps {
   value: number; min?: number; max?: number; step?: number; id?: string; className?: string; disabled?: boolean; title?: string;
   ariaLabel: string; ariaValueText?: string; onChange: (value: number) => void; onCommit?: () => void; onReset?: () => void; style?: CSSProperties;
+  /** Vertical slider: minimum at the bottom. */
+  vertical?: boolean;
 }
-export function Slider({ value, min = 0, max = 100, step = 1, id, className = '', disabled, title, ariaLabel, ariaValueText, onChange, onCommit, onReset, style }: SliderProps) {
+export function Slider({ value, min = 0, max = 100, step = 1, id, className = '', disabled, title, ariaLabel, ariaValueText, onChange, onCommit, onReset, style, vertical }: SliderProps) {
   const ref = useRef<HTMLDivElement>(null);
   const v = clampTo(Number.isFinite(value) ? value : min, min, max);
   const fill = ((v - min) / Math.max(0.000001, max - min)) * 100;
@@ -28,7 +30,8 @@ export function Slider({ value, min = 0, max = 100, step = 1, id, className = ''
     el.focus();
     const rect = el.getBoundingClientRect();
     el.setPointerCapture(event.pointerId);
-    const move = (e: PointerEvent | RPointerEvent) => set(min + ((clampTo((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1) * (max - min)) / step) * step);
+    const ratio = (e: PointerEvent | RPointerEvent) => (vertical ? (rect.bottom - e.clientY) / Math.max(1, rect.height) : (e.clientX - rect.left) / Math.max(1, rect.width));
+    const move = (e: PointerEvent | RPointerEvent) => set(min + ((clampTo(ratio(e), 0, 1) * (max - min)) / step) * step);
     move(event);
     const stop = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', stop); el.removeEventListener('pointercancel', stop); onCommit?.(); };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', stop); el.addEventListener('pointercancel', stop);
@@ -48,7 +51,7 @@ export function Slider({ value, min = 0, max = 100, step = 1, id, className = ''
     set(next); onCommit?.();
   };
   return (
-    <div ref={ref} id={id} className={'ll-slider ' + className} role="slider" tabIndex={disabled ? -1 : 0} title={title} aria-label={ariaLabel}
+    <div ref={ref} id={id} className={'ll-slider ' + (vertical ? 'vertical ' : '') + className} role="slider" aria-orientation={vertical ? 'vertical' : undefined} tabIndex={disabled ? -1 : 0} title={title} aria-label={ariaLabel}
       aria-valuemin={min} aria-valuemax={max} aria-valuenow={v} aria-valuetext={ariaValueText ?? String(v).replace('.', ',')} aria-disabled={disabled}
       data-disabled={disabled || undefined} style={{ ...style, ['--fill' as string]: fill + '%' }} onPointerDown={down} onKeyDown={key} onDoubleClick={onReset}>
       <span className="ll-slider-track"><span className="ll-slider-fill" /></span>

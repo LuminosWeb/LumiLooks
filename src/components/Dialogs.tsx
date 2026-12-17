@@ -27,12 +27,23 @@ export function NameDialog() {
 export function HelpDialog() {
   const open = useStore((s) => s.dialog === 'help');
   const close = () => setState({ dialog: null });
-  const keys: [string, string][] = [['Importer des médias', 'Ctrl O'], ['Enregistrer le projet', 'Ctrl S'], ['Exporter', 'Ctrl E'], ['Annuler / Rétablir', 'Ctrl Z / Ctrl Maj Z'], ['Avant / Après', 'C'], ['Afficher l’original', 'B'], ['Plein écran', 'F · double-clic'], ['Quitter le plein écran', 'Échap'], ['Lire / Pause', 'Espace'], ['Points d’entrée / sortie', 'I / O'], ['Réduire les looks / réglages', 'Ctrl [ / Ctrl ]'], ['Réinitialiser un curseur', 'Double-clic']];
+  // Each shortcut: alternatives separated by « / », keys of a combination joined with « + ».
+  const keys: [string, string[][]][] = [
+    ['Importer des médias', [['Ctrl', 'O']]], ['Ouvrir un projet', [['Ctrl', 'Maj', 'O']]], ['Enregistrer le projet', [['Ctrl', 'S']]], ['Exporter', [['Ctrl', 'E']]],
+    ['Exporter plusieurs médias', [['Ctrl', 'Maj', 'E']]], ['Annuler / Rétablir', [['Ctrl', 'Z'], ['Ctrl', 'Maj', 'Z']]], ['Avant / Après', [['C']]], ['Afficher l’original', [['B']]],
+    ['Plein écran', [['F'], ['Double-clic']]], ['Quitter le plein écran', [['Échap']]], ['Lire / Pause', [['Espace']]], ['Points d’entrée / sortie', [['I'], ['O']]],
+    ['Réduire les looks / réglages', [['Ctrl', '['], ['Ctrl', ']']]], ['Rechercher un look', [['/']]], ['Réinitialiser un curseur', [['Double-clic']]],
+  ];
   return (
-    <Dialog open={open} onClose={close} id="help-dialog" label="Aide et raccourcis LumiLooks">
-      <div className="dialog-heading"><div><h2>Une image. Votre regard.</h2></div><button className="icon-button" id="close-help" aria-label="Fermer l’aide" onClick={close}><Icon name="x" /></button></div>
+    <Dialog open={open} onClose={close} id="help-dialog" label="Raccourcis LumiLooks">
+      <div className="dialog-heading"><div><h2>Raccourcis</h2></div><button className="icon-button" id="close-help" aria-label="Fermer les raccourcis" onClick={close}><Icon name="x" /></button></div>
       <p>Importez un média, choisissez un look puis ajustez la lumière, les couleurs et les effets d’objectif. Les blocs de la chaîne permettent d’activer ou de désactiver chaque groupe d’effets.</p>
-      <div className="help-keys">{keys.flatMap(([label, key]) => [<span key={label}>{label}</span>, <kbd key={label + 'k'}>{key}</kbd>])}</div>
+      <div className="help-keys">{keys.flatMap(([label, combos]) => [
+        <span key={label}>{label}</span>,
+        <span key={label + 'k'} className="help-combo">{combos.map((combo, i) => (
+          <span key={i} className="help-alt">{i > 0 && <span className="help-sep">/</span>}<kbd>{combo.join(' + ')}</kbd></span>
+        ))}</span>,
+      ])}</div>
       <p className="help-note">Les projets conservent les liens vers vos médias : gardez les originaux au même emplacement. Un fichier .cube exporté par LumiLooks contient aussi tous vos réglages : réimporté dans LumiLooks, il restaure la correction complète.</p>
       <div className="help-brand">
         <span className="help-logo"><img src="/assets/lumilooks-logo.png" alt="" width={56} height={56} draggable={false} /></span>

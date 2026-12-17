@@ -94,6 +94,25 @@ pub async fn save_image(app: AppHandle, request: Request<'_>) -> Result<String, 
     Ok(output.to_string_lossy().to_string())
 }
 
+/// Free file name in a folder for a batch export: « name.ext », then « name (2).ext »… Never an imported original.
+#[tauri::command]
+pub fn unique_path(registry: State<'_, MediaRegistry>, dir: String, stem: String, ext: String) -> Result<String, String> {
+    let dir = PathBuf::from(dir);
+    if !dir.is_dir() {
+        return Err("Dossier de destination introuvable.".into());
+    }
+    let clean: String = stem.chars().map(|c| if "<>:\"/\\|?*".contains(c) || c.is_control() { '-' } else { c }).collect();
+    let ext: String = ext.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+    for n in 1..10000 {
+        let name = if n == 1 { format!("{clean}.{ext}") } else { format!("{clean} ({n}).{ext}") };
+        let candidate = dir.join(name);
+        if !candidate.exists() && !registry.contains_path(&candidate) {
+            return Ok(candidate.to_string_lossy().to_string());
+        }
+    }
+    Err("Impossible de trouver un nom de fichier libre.".into())
+}
+
 #[tauri::command]
 pub async fn save_project(registry: State<'_, MediaRegistry>, path: String, project: Value) -> Result<(), String> {
     let path = with_extension(Path::new(&path), "lumilooks");

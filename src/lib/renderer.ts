@@ -202,18 +202,227 @@ void main(){
  outColor=vec4(clamp(c,0.,1.),base.a);
 }`;
 
+/*
+ * Motion blur from optical flow (concept of ReVisionFX RSMB).
+ *   luma   – anti-aliased luminance of the graded frame at the analysis resolution
+ *   flow   – coarse-to-fine block matching on a 4-level pyramid, sub-pixel refinement
+ *   smooth – edge-aware smoothing of the vector field (confidence = local texture)
+ *   max    – neighbourhood maximum vector, so fast objects smear over static background
+ *   mblur  – reconstruction filter along the vectors with foreground / background separation
+ * Vectors are stored in uv units, packed on 16 bits per axis in RGBA8 targets (works on every WebGL 2 GPU).
+ */
+const flowCodec = `
+uniform float range;
+vec2 dec(vec4 c){vec4 b=floor(c*255.+.5);return((vec2(b.r*256.+b.g,b.b*256.+b.a)/65535.)*2.-1.)*range;}
+vec4 enc(vec2 v){vec2 n=floor(clamp(v/range*.5+.5,0.,1.)*65535.+.5);vec2 hi=floor(n/256.);return vec4(hi.x,n.x-hi.x*256.,hi.y,n.y-hi.y*256.)/255.;}
+vec2 flowAt(sampler2D t,vec2 p){
+ ivec2 s=textureSize(t,0);vec2 q=p*vec2(s)-.5,f=fract(q);ivec2 i=ivec2(floor(q)),m=s-1;
+ vec2 a=dec(texelFetch(t,clamp(i,ivec2(0),m),0)),b=dec(texelFetch(t,clamp(i+ivec2(1,0),ivec2(0),m),0));
+ vec2 c=dec(texelFetch(t,clamp(i+ivec2(0,1),ivec2(0),m),0)),d=dec(texelFetch(t,clamp(i+ivec2(1,1),ivec2(0),m),0));
+ return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+}`;
+const lumaFragment = `#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;uniform sampler2D tex;uniform vec2 footprint;
+void main(){
+ float l=0.;
+ for(int y=0;y<4;y++)for(int x=0;x<4;x++)l+=dot(textureLod(tex,uv+(vec2(float(x),float(y))/3.-.5)*footprint,0.).rgb,vec3(.2126,.7152,.0722));
+ outColor=vec4(vec3(l/16.),1.);
+}`;
+const flowFragment = `#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;
+uniform sampler2D currTex,prevTex,coarseTex;uniform int useCoarse,radius;
+${flowCodec}
+float cost(ivec2 p,vec2 d,ivec2 m,float cur[25],vec2 size){
+ float sad=0.;int k=0;
+ for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){sad+=abs(textureLod(prevTex,(vec2(p+ivec2(x,y))+d+.5)/size,0.).r-cur[k]);k++;}
+ return sad;
+}
+void main(){
+ ivec2 s=textureSize(currTex,0),m=s-1,p=ivec2(gl_FragCoord.xy);vec2 size=vec2(s);
+ float cur[25];int k=0;
+ for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){cur[k]=texelFetch(currTex,clamp(p+ivec2(x,y),ivec2(0),m),0).r;k++;}
+ vec2 guess=vec2(0.);
+ float best=1e9;vec2 bestD=guess;
+ for(int dy=-8;dy<=8;dy++){if(abs(dy)>radius)continue;
+  for(int dx=-8;dx<=8;dx++){if(abs(dx)>radius)continue;
+   vec2 d=guess+vec2(float(dx),float(dy));
+   // Ties (flat areas) keep the coarse estimate; at the coarsest level, no motion.
+   float c=cost(p,d,m,cur,size)+.03*length(vec2(float(dx),float(dy)))+(useCoarse==1?0.:.012*length(d));
+   if(c<best){best=c;bestD=d;}
+  }}
+ // Sub-pixel refinement: parabola through the neighbouring costs.
+ float cx0=cost(p,bestD-vec2(1,0),m,cur,size),cx1=cost(p,bestD+vec2(1,0),m,cur,size);
+ float cy0=cost(p,bestD-vec2(0,1),m,cur,size),cy1=cost(p,bestD+vec2(0,1),m,cur,size);
+ float c0=cost(p,bestD,m,cur,size);
+ float denx=cx0-2.*c0+cx1,deny=cy0-2.*c0+cy1;
+ vec2 sub=vec2(denx>.0001?clamp(.5*(cx0-cx1)/denx,-.5,.5):0.,deny>.0001?clamp(.5*(cy0-cy1)/deny,-.5,.5):0.);
+ outColor=enc((bestD+sub)/size);
+}`;
+// Pyramidal Lucas–Kanade refinement (finer levels): solves the regularised 2×2 structure-tensor system a few times.
+// Along an edge only the perpendicular motion is measurable: the regularisation keeps the coarse estimate for the rest.
+const lkFragment = `#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;
+uniform sampler2D currTex,prevTex,coarseTex;uniform int iterations;uniform float lambda,maxLen;
+${flowCodec}
+void main(){
+ vec2 size=vec2(textureSize(currTex,0)),px=gl_FragCoord.xy;
+ vec2 d=flowAt(coarseTex,uv)*size,g0=d;
+ float gx[25],gy[25],i0[25],wt[25];float a=0.,b=0.,c=0.;int k=0;
+ for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){
+  vec2 q=px+vec2(float(x),float(y));
+  float w=exp(-float(x*x+y*y)/5.);
+  float ix=(textureLod(currTex,(q+vec2(1.,0.))/size,0.).r-textureLod(currTex,(q-vec2(1.,0.))/size,0.).r)*.5;
+  float iy=(textureLod(currTex,(q+vec2(0.,1.))/size,0.).r-textureLod(currTex,(q-vec2(0.,1.))/size,0.).r)*.5;
+  gx[k]=ix;gy[k]=iy;i0[k]=textureLod(currTex,q/size,0.).r;wt[k]=w;
+  a+=w*ix*ix;b+=w*ix*iy;c+=w*iy*iy;k++;
+ }
+ a+=lambda;c+=lambda;float det=a*c-b*b;
+ for(int it=0;it<8;it++){
+  if(it>=iterations)break;
+  float bx=0.,by=0.;
+  for(int j=0;j<25;j++){
+   vec2 q=px+vec2(float(j%5-2),float(j/5-2));
+   float t=textureLod(prevTex,(q+d)/size,0.).r-i0[j];
+   bx+=wt[j]*gx[j]*t;by+=wt[j]*gy[j]*t;
+  }
+  vec2 delta=-vec2(c*bx-b*by,a*by-b*bx)/max(det,1e-12);
+  delta=clamp(delta,vec2(-2.),vec2(2.));
+  d+=delta;
+  if(dot(delta,delta)<1e-4)break;
+ }
+ // Safeguard (fine periodic textures, noise): keep whichever of the result, the coarse guess and no motion matches best.
+ float e1=0.,eg=0.,ez=0.;
+ for(int j=0;j<25;j++){
+  vec2 q=px+vec2(float(j%5-2),float(j/5-2));
+  e1+=wt[j]*abs(textureLod(prevTex,(q+d)/size,0.).r-i0[j]);
+  eg+=wt[j]*abs(textureLod(prevTex,(q+g0)/size,0.).r-i0[j]);
+  ez+=wt[j]*abs(textureLod(prevTex,q/size,0.).r-i0[j]);
+ }
+ if(eg<=e1*1.05+.002)d=g0;
+ if(ez<=min(e1,eg)*1.1+.004)d=vec2(0.);
+ float l=length(d/size);if(l>maxLen)d*=maxLen/l;
+ outColor=enc(d/size);
+}`;
+// 3×3 vector median: removes isolated wrong vectors (flat areas, compression noise) before they spread.
+const medianFragment = `#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;
+uniform sampler2D flowTex;
+${flowCodec}
+void main(){
+ ivec2 s=textureSize(flowTex,0),m=s-1,p=ivec2(gl_FragCoord.xy);
+ vec2 v[9];int k=0;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){v[k]=dec(texelFetch(flowTex,clamp(p+ivec2(x,y),ivec2(0),m),0));k++;}
+ float best=1e9;vec2 bv=v[4];
+ for(int i=0;i<9;i++){float d=0.;for(int j=0;j<9;j++)d+=length(v[i]-v[j]);if(d<best){best=d;bv=v[i];}}
+ outColor=enc(bv);
+}`;
+const smoothFragment = `#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;
+uniform sampler2D flowTex,lumaTex;uniform int stepSize;uniform float similarity;
+${flowCodec}
+float lum(ivec2 q,ivec2 m){return texelFetch(lumaTex,clamp(q,ivec2(0),m),0).r;}
+void main(){
+ ivec2 s=textureSize(flowTex,0),m=s-1,p=ivec2(gl_FragCoord.xy);
+ float lp=lum(p,m);vec2 sum=vec2(0.);float total=0.;
+ for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){
+  ivec2 q=clamp(p+ivec2(x,y)*stepSize,ivec2(0),m);
+  float lq=lum(q,m),grad=abs(lum(q+ivec2(1,0),m)-lum(q-ivec2(1,0),m))+abs(lum(q+ivec2(0,1),m)-lum(q-ivec2(0,1),m));
+  float w=exp(-float(x*x+y*y)/4.5)*exp(-(lq-lp)*(lq-lp)/similarity)*(.0008+grad*grad*4.);
+  sum+=dec(texelFetch(flowTex,q,0))*w;total+=w;
+ }
+ outColor=enc(sum/max(total,1e-6));
+}`;
+const maxFragment = `#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;
+uniform sampler2D flowTex;uniform int stepSize;
+${flowCodec}
+void main(){
+ ivec2 s=textureSize(flowTex,0),m=s-1,p=ivec2(gl_FragCoord.xy);
+ vec2 best=vec2(0.);float len=-1.;
+ for(int y=-4;y<=4;y++)for(int x=-4;x<=4;x++){vec2 v=dec(texelFetch(flowTex,clamp(p+ivec2(x,y)*stepSize,ivec2(0),m),0));float l=dot(v,v);if(l>len){len=l;best=v;}}
+ outColor=enc(best);
+}`;
+const mblurFragment = `#version 300 es
+precision highp float;
+in vec2 uv;out vec4 outColor;
+uniform sampler2D baseTex,flowTex,maxTex;
+uniform vec2 resolution;uniform float vecScale,softDepth,threshold,maxLen,split,seed;uniform int samples,compare,bypass,showVectors;
+${flowCodec}
+vec2 motion(vec2 p){
+ vec2 v=flowAt(flowTex,p);float l=length(v);
+ if(l>maxLen)v*=maxLen/l;
+ // Threshold in uv units: tiny vectors (noise, compression) do not blur.
+ return v*smoothstep(threshold*.5,threshold,l)*vecScale;
+}
+float cone(float d,float r){return clamp(1.-d/r,0.,1.);}
+float cylinder(float d,float r){return 1.-smoothstep(.95*r,1.05*r,d);}
+vec3 hue(float h){return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}
+void main(){
+ vec4 base=textureLod(baseTex,uv,0.);
+ if(bypass==1||(compare==1&&uv.x<split)){outColor=base;return;}
+ vec2 vX=motion(uv)*.5;
+ vec2 vN=dec(texelFetch(maxTex,clamp(ivec2(uv*vec2(textureSize(maxTex,0))),ivec2(0),textureSize(maxTex,0)-1),0));
+ float nl=length(vN);if(nl>maxLen)vN*=maxLen/nl;
+ vN*=vecScale*.5;
+ float lenX=max(length(vX*resolution),.5),lenN=length(vN*resolution);
+ vec3 c=base.rgb;
+ if(lenN>=.5){
+  float total=1./lenX;vec3 sum=c*total;
+  float jitter=fract(sin(dot(uv*resolution,vec2(12.9898,78.233))+seed)*43758.5453)-.5;
+  for(int i=0;i<64;i++){
+   if(i>=samples)break;
+   float t=mix(-1.,1.,(float(i)+.5+jitter*.9)/float(samples));
+   // Alternate between the neighbourhood and the pixel's own direction (better on curved motion).
+   vec2 dir=(i%2==1&&lenX>1.)?vX:vN;
+   vec2 Y=uv+dir*t;
+   float d=length(dir*t*resolution),lenY=max(length(motion(Y)*.5*resolution),.5);
+   float f=clamp(.5+(lenY-lenX)/softDepth,0.,1.),b=clamp(.5+(lenX-lenY)/softDepth,0.,1.);
+   float w=f*cone(d,lenY)+b*cone(d,lenX)+cylinder(d,lenY)*cylinder(d,lenX)*2.;
+   sum+=textureLod(baseTex,Y,0.).rgb*w;total+=w;
+  }
+  c=sum/total;
+ }
+ if(showVectors==1){
+  vec2 v=vX*resolution;float l=length(v);
+  vec3 col=hue(atan(v.y,v.x)/6.2831853+.5)*min(1.,l/12.);
+  c=mix(c*.35,col,min(1.,l/3.)*.85);
+ }
+ outColor=vec4(c,base.a);
+}`;
+
 type Source = TexImageSource | Uint8Array;
+/** Video frame timing: lets the renderer pair neighbouring frames for the motion blur. */
+export interface FrameInfo { time: number; duration: number }
+export type MotionState = 'off' | 'ready' | 'needs-previous';
 interface Program { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation> }
 interface Target { texture: WebGLTexture; framebuffer: WebGLFramebuffer; width: number; height: number }
 export interface RenderOptions {
   width?: number; height?: number; rotation?: number; compare?: boolean; bypass?: boolean; split?: number; seed?: number; crop?: [number, number];
+  /** Timing of a video frame: required for the motion blur. */
+  frame?: FrameInfo;
+  /** A neighbouring frame (same size as the source), used when the previous rendered frame is not adjacent (paused preview, after a seek). */
+  previous?: { source: Source; frame: FrameInfo };
+  /** Preview only: draws the motion vectors in colour. */
+  showVectors?: boolean;
 }
+interface MotionFrame { time: number; dims: string }
 
 export class ColorRenderer {
   canvas: HTMLCanvasElement | OffscreenCanvas;
   gl: WebGL2RenderingContext;
   settings: Settings = effectiveSettings({});
   private programs: Record<'grade' | 'prefilter' | 'down' | 'up' | 'streak' | 'composite', Program>;
+  /** Motion blur programs, compiled on first use (thumbnails never need them). */
+  private motionPrograms: Record<'luma' | 'flow' | 'lk' | 'median' | 'smooth' | 'max' | 'mblur', Program> | null = null;
+  private motion: { slot: number; curr: MotionFrame | null; prev: MotionFrame | null; flowKey: string; field: Target | null } = { slot: 0, curr: null, prev: null, flowKey: '', field: null };
+  /** After each render: whether the motion blur was applied, or needs a neighbouring frame (see RenderOptions.previous). */
+  motionState: MotionState = 'off';
   private imageTex: WebGLTexture;
   private lutTex: WebGLTexture;
   private lutSource: unknown = null;
@@ -356,17 +565,11 @@ export class ColorRenderer {
   /** True when the current settings use an effect that needs the extra passes. */
   get usesOptics() {
     const s = this.settings;
-    return s.diffusionAmount > 0 || s.flareAmount > 0 || s.hazeAmount > 0 || s.aberration !== 0 || s.distortion !== 0;
+    return s.diffusionAmount > 0 || s.flareAmount > 0 || s.hazeAmount > 0 || s.aberration !== 0 || s.distortion !== 0 || s.mblurAmount > 0;
   }
 
-  render(source: Source, width: number, height: number, options: RenderOptions = {}) {
-    const gl = this.gl, s = this.settings;
-    const w = Math.max(1, Math.round(options.width || width)), h = Math.max(1, Math.round(options.height || height));
-    if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
-    const amount = s.intensity / 100, frameAspect = w / h;
-    gl.disable(gl.BLEND);
-
-    // Source upload
+  private upload(source: Source, width: number, height: number) {
+    const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.imageTex);
     const raw = source instanceof Uint8Array;
@@ -374,9 +577,126 @@ export class ColorRenderer {
     if (raw) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    return raw;
+  }
+
+  private motionProgram() {
+    if (!this.motionPrograms) this.motionPrograms = {
+      luma: this.compile(lumaFragment), flow: this.compile(flowFragment), lk: this.compile(lkFragment), median: this.compile(medianFragment), smooth: this.compile(smoothFragment), max: this.compile(maxFragment), mblur: this.compile(mblurFragment),
+    };
+    return this.motionPrograms;
+  }
+
+  /** Analysis pyramid (4 levels of luminance) of a graded frame, stored in slot 0 or 1. */
+  private buildPyramid(from: Target, slot: number, lw: number, lh: number) {
+    const gl = this.gl, mp = this.motionProgram();
+    const l0 = this.target(`mv${slot}_0`, lw, lh);
+    this.draw(mp.luma, l0, { tex: from.texture }, (u) => gl.uniform2f(u.footprint, 1 / lw, 1 / lh));
+    let prev = l0;
+    for (let level = 1; level < 4; level++) {
+      const next = this.target(`mv${slot}_${level}`, Math.max(4, prev.width / 2), Math.max(4, prev.height / 2));
+      const p = prev;
+      this.draw(this.programs.down, next, { tex: p.texture }, (u) => gl.uniform2f(u.texel, 0.5 / p.width, 0.5 / p.height));
+      prev = next;
+    }
+  }
+
+  /** Motion blur (RSMB-like). Returns the blurred frame, or the input when no blur applies. */
+  private motionBlur(base: Target, render: (target: Target, source: Source, width: number, height: number) => void, width: number, height: number, options: RenderOptions): Target {
+    const s = this.settings, gl = this.gl, m = this.motion, amount = s.intensity / 100;
+    if (!(s.mblurAmount > 0 && amount > 0 && options.frame)) { this.motionState = 'off'; return base; }
+    const { frame } = options, dur = Math.max(1e-4, frame.duration);
+    const long = Math.round(192 + (s.mblurPrecision / 100) * 448), w = base.width, h = base.height;
+    const lw = w >= h ? long : Math.max(16, Math.round((long * w) / h)), lh = w >= h ? Math.max(16, Math.round((long * h) / w)) : long, dims = `${lw}x${lh}`;
+    const adjacent = (a: MotionFrame | null, b: MotionFrame | null) => !!a && !!b && a.dims === b.dims && Math.abs(a.time - b.time) / dur >= 0.5 && Math.abs(a.time - b.time) / dur <= 4.5;
+    const same = !!m.curr && m.curr.dims === dims && Math.abs(m.curr.time - frame.time) < dur * 0.4;
+    if (!same) {
+      if (m.curr && m.curr.dims === dims) { m.prev = m.curr; m.slot ^= 1; } else m.prev = null;
+      this.buildPyramid(base, m.slot, lw, lh);
+      m.curr = { time: frame.time, dims };
+    }
+    if (!adjacent(m.curr, m.prev) && options.previous) {
+      const tmp = this.target('motionPrev', w, h);
+      render(tmp, options.previous.source, width, height);
+      this.buildPyramid(tmp, m.slot ^ 1, lw, lh);
+      m.prev = { time: options.previous.frame.time, dims };
+    }
+    if (!adjacent(m.curr, m.prev)) { this.motionState = 'needs-previous'; return base; }
+    const mp = this.motionProgram(), curr = m.slot, prev = m.slot ^ 1;
+    const radius = 2 + Math.round((s.mblurMaxDisplacement / 100) * 6), range = 0.5;
+    const flowKey = `${m.curr!.time}|${m.prev!.time}|${dims}|${s.mblurMaxDisplacement}|${s.mblurSmoothness}|${s.mblurPrecision}`;
+    if (flowKey !== m.flowKey) {
+      let coarse: Target | null = null;
+      for (let level = 3; level >= 0; level--) {
+        const c = this.targets.get(`mv${curr}_${level}`)!, p = this.targets.get(`mv${prev}_${level}`)!;
+        const out = this.target(`flow${level}`, c.width, c.height), from = coarse;
+        if (!from) {
+          // Coarsest level: exhaustive block search, so large motions are caught.
+          this.draw(mp.flow, out, { currTex: c.texture, prevTex: p.texture, coarseTex: c.texture }, (u) => {
+            gl.uniform1i(u.useCoarse, 0); gl.uniform1i(u.radius, radius); gl.uniform1f(u.range, range);
+          });
+        } else {
+          this.draw(mp.lk, out, { currTex: c.texture, prevTex: p.texture, coarseTex: from.texture }, (u) => {
+            gl.uniform1i(u.iterations, 3 + Math.round((s.mblurPrecision / 100) * 5)); gl.uniform1f(u.lambda, 2e-5);
+            gl.uniform1f(u.maxLen, (radius * 8 + 7) / long); gl.uniform1f(u.range, range);
+          });
+        }
+        const med = this.target(`flowMed${level}`, c.width, c.height);
+        this.draw(mp.median, med, { flowTex: out.texture }, (u) => gl.uniform1f(u.range, range));
+        coarse = med;
+      }
+      const passes = 1 + Math.round((s.mblurSmoothness / 100) * 3), luma = this.targets.get(`mv${curr}_0`)!;
+      let a = coarse!;
+      for (let i = 0; i < passes; i++) {
+        const b = this.target(i % 2 ? 'flowSmoothB' : 'flowSmoothA', lw, lh), src = a;
+        this.draw(mp.smooth, b, { flowTex: src.texture, lumaTex: luma.texture }, (u) => {
+          gl.uniform1i(u.stepSize, 1 << i); gl.uniform1f(u.similarity, 0.002 + (s.mblurSmoothness / 100) ** 2 * 0.05); gl.uniform1f(u.range, range);
+        });
+        a = b;
+      }
+      m.field = a;
+      m.flowKey = flowKey;
+    }
+    const gap = Math.abs(m.curr!.time - m.prev!.time) / dur;
+    const vecScale = ((s.mblurAmount / 100) * amount) / gap, maxLen = (radius * 8 + 7) / long;
+    const field = m.field!;
+    const maxT = this.target('flowMax', lw, lh);
+    const stride = Math.max(1, Math.ceil((maxLen * long * vecScale * 0.5) / 4));
+    this.draw(mp.max, maxT, { flowTex: field.texture }, (u) => { gl.uniform1i(u.stepSize, stride); gl.uniform1f(u.range, range); });
+    const out = this.target('motionOut', w, h);
+    this.draw(mp.mblur, out, { baseTex: base.texture, flowTex: field.texture, maxTex: maxT.texture }, (u) => {
+      gl.uniform2f(u.resolution, w, h); gl.uniform1f(u.vecScale, vecScale); gl.uniform1f(u.range, range);
+      gl.uniform1f(u.softDepth, 2 + (1 - s.mblurSeparation / 100) ** 2 * 400);
+      gl.uniform1f(u.threshold, ((s.mblurThreshold / 100) * 3) / long); gl.uniform1f(u.maxLen, maxLen);
+      gl.uniform1i(u.samples, Math.round(6 + (s.mblurQuality / 100) * 42));
+      gl.uniform1f(u.split, options.split ?? 0.5); gl.uniform1f(u.seed, options.seed || 1);
+      gl.uniform1i(u.compare, options.compare ? 1 : 0); gl.uniform1i(u.bypass, options.bypass ? 1 : 0); gl.uniform1i(u.showVectors, options.showVectors ? 1 : 0);
+    });
+    this.motionState = 'ready';
+    return out;
+  }
+
+  render(source: Source, width: number, height: number, options: RenderOptions = {}) {
+    const gl = this.gl;
+    const w = Math.max(1, Math.round(options.width || width)), h = Math.max(1, Math.round(options.height || height));
+    if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
+    const frameAspect = w / h;
+    gl.disable(gl.BLEND);
 
     // 1. Grade
+    const grade = (target: Target, src: Source, srcWidth: number, srcHeight: number) => {
+      const raw = this.upload(src, srcWidth, srcHeight);
+      this.gradeInto(target, raw, srcWidth, srcHeight, options, frameAspect);
+    };
     const base = this.target('base', w, h);
+    grade(base, source, width, height);
+    // Motion blur sits right after the grade: diffusion and flares derive from the blurred image, grain stays sharp.
+    const graded = this.motionBlur(base, grade, width, height, options);
+    this.composeOptics(graded, width, height, w, h, options);
+  }
+
+  private gradeInto(base: Target, raw: boolean, width: number, height: number, options: RenderOptions, frameAspect: number) {
+    const gl = this.gl, s = this.settings, amount = s.intensity / 100;
     this.draw(this.programs.grade, base, {}, (u) => {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.imageTex); gl.uniform1i(u.image, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, this.lutTex); gl.uniform1i(u.lut, 1);
@@ -394,7 +714,10 @@ export class ColorRenderer {
       gl.uniform1f(u.aberration, (s.aberration / 100) * 0.012 * amount);
       gl.uniform1f(u.frameAspect, frameAspect);
     });
+  }
 
+  private composeOptics(base: Target, width: number, height: number, w: number, h: number, options: RenderOptions) {
+    const gl = this.gl, s = this.settings, amount = s.intensity / 100, frameAspect = w / h;
     // 2. Optical diffusion pyramid
     const diffusion = s.diffusionAmount > 0 && amount > 0;
     let bloom: Target | null = null;

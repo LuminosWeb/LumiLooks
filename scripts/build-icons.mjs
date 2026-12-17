@@ -24,7 +24,7 @@ export const iconMap = {
   'collapse-right': 'layout-rightbar-close', 'expand-right': 'layout-rightbar-open', link: 'link', unlink: 'unlink', cpu: 'chip', gpu: 'circuit-board',
   info: 'information', haze: 'haze', flare: 'sparkles-2', diffusion: 'contrast', aberration: 'rainbow', distortion: 'lens-concave',
   lock: 'lock', unlock: 'unlock', warning: 'warning', save: 'save', magic: 'magic-2', target: 'aiming-2', globe: 'globe-2', file: 'file',
-  layers: 'layers', mixer: 'color-filter',
+  layers: 'layers', mixer: 'color-filter', 'eye-off': 'eye-2-off', motion: 'run', thermometer2: 'thermometer',
 };
 export async function buildIcons() {
   const out = {};

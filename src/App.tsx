@@ -7,6 +7,7 @@ import { Timeline } from './components/Timeline';
 import { ControlsPanel } from './components/ControlsPanel';
 import { ChainPanel } from './components/ChainPanel';
 import { ExportDialog } from './components/ExportDialog';
+import { BatchExportDialog, showBatchExport } from './components/BatchExportDialog';
 import { HelpDialog, NameDialog, Toast } from './components/Dialogs';
 import { FfmpegDialog } from './components/FfmpegSetup';
 import { closePopups } from './components/ui/controls';
@@ -32,7 +33,7 @@ function useGlobalEvents() {
           e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); closePopups();
           if (k === 'o') actions.attempt(e.shiftKey ? actions.openProject : actions.importMedia);
           if (k === 's') actions.attempt(actions.saveProject);
-          if (k === 'e') showExport();
+          if (k === 'e') { if (e.shiftKey) showBatchExport(); else showExport(); }
           return;
         }
         if (e.key === '[') { e.preventDefault(); actions.toggleLeft(); return; }
@@ -116,6 +117,7 @@ export default function App() {
         {chrome && <ChainPanel />}
       </div>
       <ExportDialog />
+      <BatchExportDialog />
       <NameDialog />
       <HelpDialog />
       <FfmpegDialog />

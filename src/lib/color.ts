@@ -58,8 +58,17 @@ export const opticsDefaults: Settings = {
   aberration: 0,
   distortion: 0,
   diffusionAmount: 0, diffusionSize: 50, diffusionThreshold: 55,
+  // Optical-flow motion blur (concept of ReVisionFX RSMB): per-pixel motion vectors between neighbouring frames, blur along them.
+  mblurAmount: 0, mblurQuality: 50, mblurSmoothness: 50, mblurPrecision: 50, mblurMaxDisplacement: 50, mblurThreshold: 10, mblurSeparation: 50,
 };
 Object.assign(defaults, opticsDefaults);
+
+/** Per-effect visibility (eye toggles in the settings panel). 1 = visible, 0 = hidden: the effect keeps its values but is not applied. */
+export const effectToggles: Record<string, string[]> = {
+  hazeOn: ['hazeAmount'], flareOn: ['flareAmount'], aberrationOn: ['aberration'], distortionOn: ['distortion'], diffusionOn: ['diffusionAmount'], mblurOn: ['mblurAmount'],
+  detailOn: ['sharpness', 'clarity', 'texture', 'denoise'], glowOn: ['glow'], vignetteOn: ['vignette'], grainOn: ['grain'],
+};
+for (const key of Object.keys(effectToggles)) defaults[key] = 1;
 
 for (const band of hslBands) for (const suffix of ['H', 'S', 'L']) defaults['hsl' + band.id + suffix] = 0;
 for (const channel of curveChannels) for (const point of ['Low', 'Mid', 'High']) defaults['curve' + channel + point] = 0;
@@ -72,9 +81,9 @@ const advancedColorKeys = [
 export const groups: Record<GroupKey, string[]> = {
   color: ['exposure', 'contrast', 'highlights', 'shadows', 'saturation', 'temperature', 'tint', 'fade', 'gamma', ...advancedColorKeys],
   wheels: ['shadowHue', 'shadowAmount', 'midHue', 'midAmount', 'highHue', 'highAmount'],
-  lens: ['glow', 'vignette', 'sharpness', 'clarity', 'texture', 'denoise', 'vignetteMidpoint', 'vignetteSoftness', 'vignetteRoundness', 'glowRadius'],
-  optics: Object.keys(opticsDefaults),
-  film: ['grain', 'grainSize', 'grainColor'],
+  lens: ['glow', 'vignette', 'sharpness', 'clarity', 'texture', 'denoise', 'vignetteMidpoint', 'vignetteSoftness', 'vignetteRoundness', 'glowRadius', 'detailOn', 'glowOn', 'vignetteOn'],
+  optics: [...Object.keys(opticsDefaults), 'hazeOn', 'flareOn', 'aberrationOn', 'distortionOn', 'diffusionOn', 'mblurOn'],
+  film: ['grain', 'grainSize', 'grainColor', 'grainOn'],
   lut: [],
   crop: ['flipHorizontal', 'flipVertical'],
 };
@@ -88,13 +97,15 @@ export function settingRange(key: string): [number, number] {
   if (key === 'hueShift') return [-180, 180];
   if (/^hsl.*H$/.test(key)) return [-45, 45];
   if (['shadowHue', 'midHue', 'highHue', 'hazeHue', 'flareHue'].includes(key)) return [0, 360];
-  if (key.startsWith('flip')) return [0, 1];
+  if (key.startsWith('flip') || key in effectToggles) return [0, 1];
+  if (key === 'mblurAmount') return [0, 200];
   if (['aberration', 'distortion'].includes(key)) return [-100, 100];
   if ([
     'intensity', 'grain', 'vignette', 'glow', 'sharpness', 'denoise', 'vignetteMidpoint', 'vignetteSoftness', 'vignetteRoundness',
     'glowRadius', 'grainSize', 'grainColor', 'shadowAmount', 'midAmount', 'highAmount',
     'hazeAmount', 'hazeSize', 'hazeX', 'hazeY', 'flareAmount', 'flareThreshold', 'flareLength',
     'diffusionAmount', 'diffusionSize', 'diffusionThreshold',
+    'mblurQuality', 'mblurSmoothness', 'mblurPrecision', 'mblurMaxDisplacement', 'mblurThreshold', 'mblurSeparation',
   ].includes(key)) return [0, 100];
   return [-100, 100];
 }
@@ -118,6 +129,7 @@ export function normalizedEnabled(input: Partial<Enabled> = {}): Enabled {
 export function effectiveSettings(s: Partial<Settings>, enabled: Partial<Enabled> = {}): Settings {
   const out = normalizedSettings(s);
   for (const [group, keys] of Object.entries(groups)) if (enabled[group as GroupKey] === false) for (const k of keys) out[k] = defaults[k];
+  for (const [toggle, keys] of Object.entries(effectToggles)) if (out[toggle] < 0.5) for (const k of keys) out[k] = defaults[k];
   return out;
 }
 

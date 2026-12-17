@@ -10,6 +10,8 @@ export interface Runtime {
   historyIndex: number;
   needsThumbnails?: boolean;
   filmstripPending?: boolean;
+  /** Hidden video used to read a neighbouring frame for the motion blur. */
+  helper?: HTMLVideoElement;
 }
 type Snapshot = Pick<MediaFile, 'settings' | 'enabled' | 'preset' | 'rotation' | 'aspect' | 'start' | 'end' | 'speed' | 'volume' | 'audio' | 'lut' | 'lutName'>;
 
@@ -59,7 +61,8 @@ function previewLimit(native: { width: number; height: number }) {
   return Math.min(4096, Math.max(1280, Math.max(native.width, native.height) * viewport.scale * dpr));
 }
 
-export function renderPreview() {
+/** @param mediaTime exact presentation time of the decoded frame (requestVideoFrameCallback), when known. */
+export function renderPreview(mediaTime?: number) {
   const f = activeFile(), rt = f && runtime.get(f.id);
   if (!f || !rt?.source || !renderer) return;
   if (!Number.isFinite(f.width) || !Number.isFinite(f.height) || f.width < 1 || f.height < 1) return;
@@ -68,15 +71,46 @@ export function renderPreview() {
   const native = geometry(f.width, f.height, f.rotation, f.aspect);
   if (stageBox.width && stageBox.height) viewport?.layout(native.width, native.height, stageBox.width, stageBox.height, f.id);
   const g = geometry(f.width, f.height, f.rotation, f.aspect, previewLimit(native)), s = getState();
-  const time = f.type === 'video' ? (rt.source as HTMLVideoElement).currentTime : 0;
+  const video = f.type === 'video' ? (rt.source as HTMLVideoElement) : null;
+  const time = video ? mediaTime ?? video.currentTime : 0;
+  // Motion blur pairs frames by time: never while a seek is pending (currentTime is already the target, the pixels are not).
+  const frame = video && !video.seeking ? { time, duration: 1 / Math.max(1, Number(f.video?.fps) || 30) } : undefined;
   try {
-    renderer.render(rt.source, f.width, f.height, { ...g, rotation: f.rotation, compare: s.compare, bypass: s.bypass, split: s.split, seed: 1 + Math.floor(time * 1000) });
+    renderer.render(rt.source, f.width, f.height, { ...g, rotation: f.rotation, compare: s.compare, bypass: s.bypass, split: s.split, seed: 1 + Math.floor(time * 1000), frame, previous: neighbour, showVectors: s.showVectors });
   } catch (error) {
     toast((error as Error).message, true);
     return;
-  }
+  } finally { neighbour = undefined; }
   const playing = f.type === 'video' && !(rt.source as HTMLVideoElement).paused;
+  // Paused on a frame whose neighbour was never rendered (seek, first display): fetch it for the motion blur.
+  if (frame && !playing && renderer.motionState === 'needs-previous') fetchNeighbour(f, rt, frame);
   if (performance.now() - histogramTime > (playing ? 400 : 120)) { drawHistogram(); histogramTime = performance.now(); }
+}
+
+/* ---------- Motion blur neighbour frame ---------- */
+let neighbour: { source: HTMLVideoElement; frame: { time: number; duration: number } } | undefined, neighbourPending = '';
+async function fetchNeighbour(f: MediaFile, rt: Runtime, frame: { time: number; duration: number }) {
+  const key = f.id + '@' + frame.time;
+  if (neighbourPending === key) return;
+  neighbourPending = key;
+  if (!rt.helper) {
+    const helper = document.createElement('video');
+    helper.crossOrigin = 'anonymous'; helper.muted = true; helper.preload = 'auto'; helper.playsInline = true; helper.src = f.url;
+    rt.helper = helper;
+  }
+  const helper = rt.helper, target = frame.time >= frame.duration ? frame.time - frame.duration : Math.min(f.duration, frame.time + frame.duration);
+  try {
+    if (helper.readyState < 1) await new Promise<void>((resolve, reject) => { helper.addEventListener('loadedmetadata', () => resolve(), { once: true }); helper.addEventListener('error', () => reject(), { once: true }); });
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(), 5000);
+      helper.addEventListener('seeked', () => { clearTimeout(timer); resolve(); }, { once: true });
+      helper.currentTime = target;
+    });
+    const v = videoOf(activeFile());
+    if (getState().activeId !== f.id || !v || !v.paused || Math.abs(v.currentTime - frame.time) > 1e-4 || neighbourPending !== key) return;
+    neighbour = { source: helper, frame: { time: target, duration: frame.duration } };
+    renderPreview();
+  } catch { /* No neighbour: the frame stays sharp. */ } finally { if (neighbourPending === key) neighbourPending = ''; }
 }
 
 export function drawHistogram() {
@@ -108,7 +142,8 @@ export function drawHistogram() {
 useStore.subscribe((s, prev) => {
   const f = s.files.find((x) => x.id === s.activeId), p = prev.files.find((x) => x.id === prev.activeId);
   if (s.activeId !== prev.activeId || f?.settings !== p?.settings || f?.enabled !== p?.enabled || f?.lut !== p?.lut) lutDirty = true;
-  if (f !== p || s.compare !== prev.compare || s.bypass !== prev.bypass || s.split !== prev.split || s.activeId !== prev.activeId || s.fullscreen !== prev.fullscreen) scheduleRender();
+  if (f !== p || s.compare !== prev.compare || s.bypass !== prev.bypass || s.split !== prev.split || s.showVectors !== prev.showVectors || s.activeId !== prev.activeId || s.fullscreen !== prev.fullscreen) scheduleRender();
+  if (f?.type === 'video' && (s.muted !== prev.muted || s.playbackVolume !== prev.playbackVolume)) syncAudio(f);
   if (f?.type === 'video' && f === p) return;
   if (f?.type === 'video' && (f.speed !== p?.speed || f.volume !== p?.volume || f.audio !== p?.audio)) syncAudio(f);
 });
@@ -163,6 +198,8 @@ export async function loadSource(file: MediaFile): Promise<Runtime> {
 export function releaseSource(id: string) {
   const rt = runtime.get(id);
   if (rt?.source instanceof HTMLVideoElement) { rt.source.pause(); rt.source.removeAttribute('src'); rt.source.load(); }
+  if (rt?.helper) { rt.helper.removeAttribute('src'); rt.helper.load(); }
+  stills.delete(id);
   runtime.delete(id);
 }
 export function releaseAll() { for (const id of [...runtime.keys()]) releaseSource(id); }
@@ -171,8 +208,9 @@ export const videoOf = (file: MediaFile | null) => (file?.type === 'video' ? (ru
 export function syncAudio(file: MediaFile) {
   const video = videoOf(file);
   if (!video) return;
-  video.volume = Math.max(0, Math.min(1, file.volume / 100));
-  video.muted = !file.audio;
+  const s = getState();
+  video.volume = Math.max(0, Math.min(1, (file.volume / 100) * (s.playbackVolume / 100)));
+  video.muted = !file.audio || s.muted;
   video.playbackRate = file.speed;
 }
 
@@ -180,9 +218,9 @@ export function syncAudio(file: MediaFile) {
 function videoLoop() {
   const token = ++videoToken, f = activeFile(), v = videoOf(f);
   if (!v) return;
-  const next = () => {
+  const next = (_now?: number, meta?: { mediaTime: number }) => {
     if (token !== videoToken || v.paused || getState().exporting) return;
-    renderPreview();
+    renderPreview(meta?.mediaTime);
     if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(next); else requestAnimationFrame(next);
   };
   if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(next); else requestAnimationFrame(next);
@@ -220,8 +258,11 @@ export async function generateThumbnails() {
   const version = ++thumbnailVersion;
   const small = document.createElement('canvas');
   small.width = THUMB_W; small.height = THUMB_H;
+  // Videos: a frame from the middle of the clip, which nearly always has content (the first frame is often black).
+  const still = video ? await videoStill(f).catch(() => null) : null;
+  if (version !== thumbnailVersion) return;
   const ctx = small.getContext('2d')!, ratio = Math.max(THUMB_W / f.width, THUMB_H / f.height);
-  ctx.drawImage(rt.source, (THUMB_W - f.width * ratio) / 2, (THUMB_H - f.height * ratio) / 2, f.width * ratio, f.height * ratio);
+  ctx.drawImage(still || rt.source, (THUMB_W - f.width * ratio) / 2, (THUMB_H - f.height * ratio) / 2, f.width * ratio, f.height * ratio);
   let base: string;
   try { base = small.toDataURL('image/jpeg', 0.8); } catch { toast('Les vignettes de ce média ne peuvent pas être générées.', true); return; }
   setState((s) => ({ fileThumbs: { ...s.fileThumbs, [f.id]: base }, lookThumbs: {} }));
@@ -235,6 +276,52 @@ export async function generateThumbnails() {
     if (++count % 6 === 0) { flush(); await new Promise((r) => setTimeout(r, 0)); }
   }
   if (version === thumbnailVersion) flush();
+}
+
+const stills = new Map<string, Promise<HTMLCanvasElement>>();
+/** Frame from the middle of a video, at its native size (cached per media). */
+function videoStill(file: MediaFile): Promise<HTMLCanvasElement> {
+  const cached = stills.get(file.id);
+  if (cached) return cached;
+  const promise = new Promise<HTMLCanvasElement>((resolve, reject) => {
+    const video = document.createElement('video');
+    video.crossOrigin = 'anonymous'; video.muted = true; video.preload = 'auto'; video.playsInline = true;
+    const timer = setTimeout(() => { done(); reject(Error('Vignette indisponible.')); }, 15000);
+    const done = () => { clearTimeout(timer); video.removeAttribute('src'); video.load(); };
+    video.addEventListener('error', () => { done(); reject(Error('Vidéo illisible.')); }, { once: true });
+    video.addEventListener('loadeddata', () => {
+      const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : file.duration;
+      video.addEventListener('seeked', () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = file.width || video.videoWidth; canvas.height = file.height || video.videoHeight;
+        canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height);
+        done(); resolve(canvas);
+      }, { once: true });
+      video.currentTime = Math.max(0, duration / 2);
+    }, { once: true });
+    video.src = file.url;
+  });
+  stills.set(file.id, promise);
+  promise.catch(() => stills.delete(file.id));
+  return promise;
+}
+
+/** Media strip thumbnail of any imported file (middle frame for videos), without selecting it. */
+export async function ensureMediaThumb(file: MediaFile) {
+  if (getState().fileThumbs[file.id]) return;
+  let source: CanvasImageSource, width: number, height: number;
+  if (file.type === 'video') { const still = await videoStill(file); source = still; width = still.width; height = still.height; }
+  else {
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(Error('Image illisible.')); img.src = file.url; });
+    source = img; width = img.naturalWidth; height = img.naturalHeight;
+  }
+  if (!width || !height || getState().fileThumbs[file.id]) return;
+  const canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 158;
+  const ratio = Math.max(240 / width, 158 / height);
+  canvas.getContext('2d')!.drawImage(source, (240 - width * ratio) / 2, (158 - height * ratio) / 2, width * ratio, height * ratio);
+  const url = canvas.toDataURL('image/jpeg', 0.8);
+  setState((s) => (s.files.some((f) => f.id === file.id) && !s.fileThumbs[file.id] ? { fileThumbs: { ...s.fileThumbs, [file.id]: url } } : {}));
 }
 
 /** Thumbnail of one look for the active media (used after saving a custom look). */

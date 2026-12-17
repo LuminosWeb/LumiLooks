@@ -11,12 +11,13 @@ export function ChainPanel() {
   if (!f) return null;
   const preset = allPresets().find((p) => p.id === f.preset);
   const s = f.settings;
-  const opticsCount = [s.hazeAmount > 0, s.flareAmount > 0, s.aberration !== 0, s.distortion !== 0, s.diffusionAmount > 0].filter(Boolean).length;
+  const on = (k: string) => (s[k] ?? 1) >= 0.5;
+  const opticsCount = [s.mblurAmount > 0 && on('mblurOn'), s.hazeAmount > 0 && on('hazeOn'), s.flareAmount > 0 && on('flareOn'), s.aberration !== 0 && on('aberrationOn'), s.distortion !== 0 && on('distortionOn'), s.diffusionAmount > 0 && on('diffusionOn')].filter(Boolean).length;
   const nodes: [GroupKey, string, IconName, string, Tab][] = [
     ['color', 'Couleur', 'sliders', 'Lumière & balance', 'light'],
     ['wheels', 'Colorimétrie', 'palette', 'Ombres · tons · lumières', 'wheels'],
     ['lens', 'Détails', 'focus', 'Netteté, diffusion & vignette', 'lens'],
-    ['optics', 'Effets d’objectif', 'lens', opticsCount ? `${opticsCount} effet${opticsCount > 1 ? 's' : ''} actif${opticsCount > 1 ? 's' : ''}` : 'Haze, flare, aberration…', 'optics'],
+    ['optics', 'Effets d’objectif', 'lens', opticsCount ? `${opticsCount} effet${opticsCount > 1 ? 's' : ''} actif${opticsCount > 1 ? 's' : ''}` : 'Flou de mouvement, haze, flare…', 'optics'],
     ['film', 'Pellicule', 'film', 'Grain argentique', 'film'],
     ['lut', 'LUT 3D', 'file-image', f.lut ? (f.lutName || 'LUT personnalisée') : 'Aucune LUT', 'film'],
   ];

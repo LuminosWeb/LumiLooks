@@ -13,7 +13,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "f4b036bfe12e6d565c44b4511dbf649ee5191d70a90a2b5b105297f638d1a03d",
-    "lutPackedSha256": "803703b8a9161e514d747226c8e83903b769298952abaf8a05bb663916f29e17"
+    "lutPackedSha256": "bedec91ec19ef3c6ec0d61b3b31e31685e37dfbe19767a2ac209d5b9dcfe6705"
   },
   {
     "id": "daedal-blockbuster",
@@ -29,7 +29,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "12e1087fcc80a8f73542d1f6ef14381dd8ab719021d77f98f2adf503903531d5",
-    "lutPackedSha256": "5896b7bbbcaf18d09b994b78f8dc07fdac7d984be3553fcdc395ba32c2a00a4d"
+    "lutPackedSha256": "cf57ecb3d4a5110f8a8166c81845645641dbb97ec42f67dad1e87b35ca7c61f7"
   },
   {
     "id": "daedal-nordic",
@@ -45,7 +45,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "15fecf29c7046d2c9588ebcf078d3c6c69fd8f2ade14892933be9b6c48c000cd",
-    "lutPackedSha256": "597f17e644f99b4eae93c28e3951963ba3dd5e860b9e201e75fff05ab87d831d"
+    "lutPackedSha256": "42f12618682703b80a38d0d669f856d9dd848222d204fb9673c6efc74f0e1cd2"
   },
   {
     "id": "daedal-desert",
@@ -61,7 +61,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "d9efbf50a786c2e6fd1c241276387f1ea67c3a0d6f20a9a0c09efe55c079951c",
-    "lutPackedSha256": "2be91c78833811fd18f356105ad6e95a95528a875e16c5f18a4eb920d2db0aed"
+    "lutPackedSha256": "43646963ec6743e553367c92c4efb2b1db4f74e8b2a4ec0eb7fd3471d7343425"
   },
   {
     "id": "daedal-moody",
@@ -77,7 +77,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "a0524dfc044c3663388ae6dc103ca730dba917e4f2f2ed8cddb64eef9c91fcaf",
-    "lutPackedSha256": "5f6637b06857404720b57271d5fa349c4eb4c0b8fcbdb2262dc9c4cf2789d4e2"
+    "lutPackedSha256": "48b866556be926ea39442ab2e4831dbcf037bcbf82a354e1dd69515158b33760"
   },
   {
     "id": "daedal-bleach-bypass",
@@ -93,7 +93,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "6dd3fe0ca08ec93d5c0c36723199afd41ae314f26e824bf58fe8ac07eaf997bc",
-    "lutPackedSha256": "a23fda376a6491c4cc9f7b6c1c37b98c73bc8e23e0563885b8564fb575577244"
+    "lutPackedSha256": "d7e40ebb4054d4529a11383dc2bcbd2d84ce4d509a3e483e5aaab3985037111d"
   },
   {
     "id": "daedal-night-city",
@@ -109,7 +109,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "658955ef5f9cebfa9466e05611d80965a184c4819f5237c42a9ed14151941eed",
-    "lutPackedSha256": "113575ad0affdd09d6b1bb5f7885d97b3c172b9ef72515696e046be47c8cf9f4"
+    "lutPackedSha256": "f3656ea2b3dd5f86daf4b9bc5b5b32c4869fd241d4dc38bda41872eb1379b3f0"
   },
   {
     "id": "daedal-forest",
@@ -125,7 +125,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "41739d6988af5907cfcc7a599617705c4eca738feb99fadebe4e38b129666f29",
-    "lutPackedSha256": "bcb7bb6445a4379ba2a85b54b3b2dff4a9fd2f8f07944b509631213a2902504d"
+    "lutPackedSha256": "b729f1ca49474be64de2d6cb565eadde894e025e3f1289561076efe7db88df34"
   },
   {
     "id": "film-agfa-precisa-100",
@@ -144,7 +144,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "2afa2dc4af6f75eaa1a7300d4e8d964ef6d7d798fe655c776dfe429795f1cd8e",
-    "lutPackedSha256": "9bf1e87af5f66ea0101ae97f20d9d99a5dce5881c7d97a7c2aba80fa1582944e"
+    "lutPackedSha256": "92d90d53ddc943ffc0a1b10091e3f35e514d07190e7ec895c295de996dd00b70"
   },
   {
     "id": "film-agfa-vista-200",
@@ -163,7 +163,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "2fd7fe4a4e644d025c82edb6023fe91ec16ca31720cfa967987750b98993d427",
-    "lutPackedSha256": "6cf94d6ce9ede5356dbbe3fefdabd25b6851405ff976a268b89ca7403741b0a3"
+    "lutPackedSha256": "984be539546bfba2d22cf268bdb8b61d4e986d8c534d08572fdb30e9ff6dc76d"
   },
   {
     "id": "film-fuji-astia-100f",
@@ -182,7 +182,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "8e175ea3401a40d33a7e4653ee4ed17f981f0b4b1e44e873bc319fe90598248c",
-    "lutPackedSha256": "27f58fa819d58cafd196b88df23a1e095afc2a09a736d773a5d06b8f44c3fd0e"
+    "lutPackedSha256": "7b97b3ca973a60aa855db93ab7f46d487335eceb92f433577ae1c0a580171835"
   },
   {
     "id": "film-fuji-provia-100f",
@@ -201,7 +201,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "b255d557ec73f10eaeb4e33972328d9f2afaae1e893f20d6f6a9ce5a6b393c66",
-    "lutPackedSha256": "b99bad9c8e20070ba5693cbc52de11706130397e63988efd5282631b3755dcbe"
+    "lutPackedSha256": "60cef5237c75d4f085c343d8aa567eb9c0e1fb6c6dd839eeb1ddf19e23060bcc"
   },
   {
     "id": "film-fuji-provia-400x",
@@ -220,7 +220,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "b787cf9a9f1df9ed817c45ad968b3f8b4db7e22c58f543ec113143bb7b7d3e5f",
-    "lutPackedSha256": "3b74f6d207efffc66a3f2eb1db8d193dad90c4810b78537231105e8e04495795"
+    "lutPackedSha256": "467de8cc57d1b5bfdc1153a7f554bcb53ad2457af3a8912114e5950f1b70edc9"
   },
   {
     "id": "film-fuji-superia-200",
@@ -239,7 +239,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "3e6e8f576af036bf205429f8dd412b22c883f226fcc469ca96ef7715a665d1a5",
-    "lutPackedSha256": "a25b2b13c1520324484647fab005014b2c1c4548e680cc6c4da52eea97f2d3d4"
+    "lutPackedSha256": "041fcaa27178261c2350115768c8e92a0cf8def3c1b8569d78489abdf6f1c9ef"
   },
   {
     "id": "film-fuji-superia-reala-100",
@@ -258,7 +258,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "24297765c0b0756757669d4536c87b344a90eccbb192022541a625ec189da14a",
-    "lutPackedSha256": "299bef65741306aa641cbcb0fe22c4995bae351b286f929397227fef9c253967"
+    "lutPackedSha256": "333da8f2700e06573faea8917647a352e244453e041c42334d0370fed2168b24"
   },
   {
     "id": "film-fuji-velvia-50",
@@ -277,7 +277,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "0ada5ff12e37ec6359c3748811e0c1f756158928886caa49d24051c98c08448e",
-    "lutPackedSha256": "1980af7ffa21836c13ef2165955096aa5672b8be5d8bc400c807397a1e9c27df"
+    "lutPackedSha256": "366ab53504e072404f5281af47130586538f879929f7238a521687ad0a757c16"
   },
   {
     "id": "film-kodak-ektar-100",
@@ -296,7 +296,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "9a606690272cd7f5fb0bc6492ec32c39400aadec1de39306d5bde56c4eba2e79",
-    "lutPackedSha256": "0bc45bf97eb8e2976be513b1156af7034c732ecb1751ba1e68c817fdc874f8b5"
+    "lutPackedSha256": "7f63d1dc844d45d156421c40b87374ae3c9a4be27657733f5191bc964a07dda4"
   },
   {
     "id": "film-kodak-ektachrome-100-vs",
@@ -315,7 +315,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "edfeb97ed4ea968a960cf31d0dd0ac063f988f82ca8d2320765d55b35790bd57",
-    "lutPackedSha256": "4ac765b6b4363e6264dcd4bdbd351b4b3b54762916d70676767a0f133ca37097"
+    "lutPackedSha256": "7c8fdf824c97d85d11d0f463790652809b4fea255cc45be24ad04143a28035f8"
   },
   {
     "id": "film-kodak-kodachrome-25",
@@ -334,7 +334,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "f7911e01ff7a8d0b92dc0a5a5ae3798c2e16d55c07523161b56c1a50d816386a",
-    "lutPackedSha256": "bb75f76896c621c6ea270a15915e59f0b89565a8a639542251651aaac8b6d58c"
+    "lutPackedSha256": "79cc7de94ac07438ec189bb11b324aed40f44a0c58e6615626d296ace393c64b"
   },
   {
     "id": "film-kodak-kodachrome-64",
@@ -353,7 +353,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "729e595fe3a90b26789325324c079ca219678406e7627a19aee4e9c490f1c980",
-    "lutPackedSha256": "49356243d5ba1e0eab67a6f969bdd12669380e7b5b25228a2e9456b412bc2bbe"
+    "lutPackedSha256": "3e5261fdd828d38f66bf9db0784bd787fbdbecc0406ffc54f242e63c7f76f31d"
   },
   {
     "id": "film-kodak-portra-160-nc",
@@ -372,7 +372,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "9bac5572feb0972ee848b730e2a450504e6a0be79eee3e3517931216bdcf27a7",
-    "lutPackedSha256": "889bcf2d25a2c6e7a304e6e215406f9e28393c89ee86f19df6b6b43e9ee89fac"
+    "lutPackedSha256": "cbeeb3ec657e13a29d5daa2751b108ceb2db84f00af526983ea44d7566e8b05c"
   },
   {
     "id": "film-kodak-portra-400",
@@ -391,7 +391,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "c68e9b606adfc6e8825ed0122ef8d9ed155ceffee7b852a1c84a1c70dab6210c",
-    "lutPackedSha256": "cfd54bb6ce229a1edcf7605c7670ab0f9c9ee62789548cf2848a610d8f442bd4"
+    "lutPackedSha256": "4599d7af39508913b02c90fd41b2451da4248ddcb37dd43402c789ea8afea29f"
   },
   {
     "id": "film-kodak-portra-800",
@@ -410,7 +410,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "2b43b25a96163df7870181b3c4e4b7efbd405ad65a6a522d05bc089d58612138",
-    "lutPackedSha256": "2a51abc8240d46b97f0519ce892461fa363494f8fcf78b9ff57b18fde1405d4d"
+    "lutPackedSha256": "aa39dac4ebe313e5e8cce30fe919f88c645b179614b26d34d54f1052a05ab814"
   },
   {
     "id": "film-kodak-elite-chrome-200",
@@ -429,7 +429,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "632e4673bbd69e1242463d2135cfec2ea1eeaeec7f539689e04684abeddb3eb2",
-    "lutPackedSha256": "310ae7585a70e7c9353f0159cd36803890c23714682ad0a3470471bfeec25c54"
+    "lutPackedSha256": "003049ef7a567ad8f09f25267d79879084a6477366a185148cf319d72067c81b"
   },
   {
     "id": "film-kodak-elite-color-400",
@@ -448,7 +448,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "dc98e03accfbe32071b7db24d98b13a2553980b778962e583e482200c42f5996",
-    "lutPackedSha256": "6f41909999288e69f978d2b33df020bb10203e7c447de91868c890135c317ecb"
+    "lutPackedSha256": "d644b47b1efea1c0c1b21a27f8f2e5e23630fddfbc1f52315effb442d6dabe3c"
   },
   {
     "id": "film-fuji-sensia-100",
@@ -467,7 +467,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "157ed3c2e2bce9b46f3efb8edf018d26ea79fc2107b120ee3212a9b7b306ea17",
-    "lutPackedSha256": "5706ab9f486882f8e478fb9a36179540830c18c2d8fa9b41a8657e851cf12f66"
+    "lutPackedSha256": "6987f86d0ea893a0d7bea6ed96fed33cfc2853ecde56c064b76f2b336a5f4f32"
   },
   {
     "id": "film-agfa-apx-100",
@@ -486,7 +486,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "ca9880b2aaa007949d086f65b7fb5d366895c077cf2966ed6329addb286c68d5",
-    "lutPackedSha256": "6624de35ed2d396b35d21df9bc64884aeffa280ef7d8aa77ec86fc681366a66f"
+    "lutPackedSha256": "ee5b747e7c4eb426309a7de2678ea07afa0d904542ff5e0c3ef72bc44db63c94"
   },
   {
     "id": "film-fuji-neopan-acros-100",
@@ -505,7 +505,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "4c44ae4c71afbc9757df6483cf1cafcdffe5dbf6f41b1ae71339f3b4cb9405af",
-    "lutPackedSha256": "59945cd03ef31f1d9628835b5c5a68339f8cdf72b6bedf3784676e3a387497df"
+    "lutPackedSha256": "3945f77c5c206e8a1f0e84f89aca2af81f4a4b097bc1868d65e8e807548333ac"
   },
   {
     "id": "film-ilford-delta-100",
@@ -524,7 +524,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "ef16fc407378afff814d8888725137c9affdf4c922fd53f41332a0fa0427eb04",
-    "lutPackedSha256": "9101583087a9da15640cc55a14f889a8ede134ac089f5f457d182ed6409eb19c"
+    "lutPackedSha256": "67597bc3050e0ba4424098a12d43d5120021d02e1b56d44c88beed4f0852262b"
   },
   {
     "id": "film-ilford-hp5-plus-400",
@@ -543,7 +543,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "6afe1361a13234e01a3c7127451306b6681201544b9a21e8a6f4f92df170d810",
-    "lutPackedSha256": "1814b839a4067c3a1d31018d4a423215daa6166f3b602189224986560f39d8e3"
+    "lutPackedSha256": "343277c43cb8ae1533db44cffba677d51afc4bfe7922552baa2cc0346c1eba5b"
   },
   {
     "id": "film-kodak-t-max-100",
@@ -562,7 +562,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "c92d06de4c5449f5b1416e89dc4bed836a51dd4f13b4ea726eb7b9b762cfc161",
-    "lutPackedSha256": "2c0ece0c724e2fb127d9516918ec34c7a06588de5776426efc31c20c51c538f1"
+    "lutPackedSha256": "15a819542e714c76dcaf760d9fbf20b27732eda668d76697d9217120817ee15f"
   },
   {
     "id": "film-kodak-t-max-400",
@@ -581,7 +581,7 @@
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
     "lutTableSha256": "3a42e6aaeb7d115f4fadb75e781de49ea728200c0b1a633d3acefbd9411cd656",
-    "lutPackedSha256": "089bd5f1c1c1674eee92dc4b12a1aeaade902cf674bf1d8e9e5ea418f319e846"
+    "lutPackedSha256": "10dabaaa369651c285550005056c6c527bb970b88bc08176a12020be66e249ba"
   },
   {
     "id": "openluts-open-exposure-control-technical",
@@ -600,7 +600,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "9a41594e8de65b32d786c3b17d3a87305bdbdff697846d8a0b63aee8bd5500e2",
-    "lutPackedSha256": "96b1e906aa8a9cb207b375059ebc4d9eaeb94c5b264720362044fd5a0088cdc0"
+    "lutPackedSha256": "810125c870ed3df091fc83a67fd62371306000dcf4580d6d9a341dc71ce23244"
   },
   {
     "id": "openluts-open-linear-to-rec709-transformer-technical",
@@ -619,7 +619,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "677579c3545b1855f8259f3dedfa4ae2754a99dea01548acf1e675a9aa6bd9c9",
-    "lutPackedSha256": "7a81e277a42e6a8317cb59bed13ed858cf6d1a893d767096059e6cc70cad026f"
+    "lutPackedSha256": "cb73d4735f5abfb842b38403c7c852a7cba2096f66e87988556fd3ced6da2354"
   },
   {
     "id": "openluts-open-linear-to-slog3-transformer-technical",
@@ -638,7 +638,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "cce80851575b22f043d9b8068c6a79bfe46d753d0cd971c90e7c700badfdfeda",
-    "lutPackedSha256": "10090991aae75aa2b33344421c6750d6638954a45ddb2d00cd2f60d59eeabdf0"
+    "lutPackedSha256": "db6c81c1f60bc44496020228d544cbcf64e0d9bf7c7e6149e11f76f621e095b5"
   },
   {
     "id": "openluts-open-opencameralog-to-rec709-transformer-technical",
@@ -657,7 +657,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "bda52774a9d39f210fd99541dd126a999c4c774f0fab4100e292fa2c46ea9686",
-    "lutPackedSha256": "bc56c1f0df9c187113ad3719e01f37ee80a25cc30757fbe8b788e52767a5fe36"
+    "lutPackedSha256": "f60d553dbdd9950f0ecd8512347cdd305af8764ba36f9824fb5bc5c0f7793622"
   },
   {
     "id": "openluts-open-openlog-to-rec709-transformer-technical",
@@ -676,7 +676,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "df38d8f85237bec8b3b9b31be9238b212b2be3cf29cf464309eac83ad125686b",
-    "lutPackedSha256": "cf6960da7312edab64420c5eb27a883fc3a2e1eb538d4afdb1e6483a4336a640"
+    "lutPackedSha256": "5f7ea8ebe6777671e488d7ee409620fc2c1719a6973f0732894569b16c7eb6c0"
   },
   {
     "id": "openluts-open-rec709-to-linear-transformer-technical",
@@ -695,7 +695,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "26af9ad4200d1116314f21418072c64cb8debef55e037aa6a5736934ab868751",
-    "lutPackedSha256": "47bffd9a8d18ff8f2825e021a78e442730812086c8c6c2175270cf9cd515c7a3"
+    "lutPackedSha256": "a703c5785cac22ffe9beb7b8fd1575b2045b7e15a94b945da2edaaa941d41009"
   },
   {
     "id": "openluts-open-rec709-to-openlog-transformer-technical",
@@ -714,7 +714,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "bed3d4d5d13b586c47b45eaec29f9e4ca0ebf150b210d16b0f51b2585cd7b19d",
-    "lutPackedSha256": "e5d42540cf56e0245bdc27970a5e7954885b7520ca7df027ceebe0472be9ca15"
+    "lutPackedSha256": "5ddb1d31feb35f01469fc332f33e43883dd259a57d6af1db92090ba90f632936"
   },
   {
     "id": "openluts-open-rec709-to-srgb-transformer-technical",
@@ -733,7 +733,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "60e03eea62f5081fc9d70e447e1a0b3177a1040e0a10e3bd19f2a6d13bf44dcf",
-    "lutPackedSha256": "6a868f98fb25f2f3f9c5a42a461d71d1f9d2384c96cb9ba9e15334b4f53a35f0"
+    "lutPackedSha256": "4931c9421dd1a06c64dc44830d256632fc8ff5cc3752c997fa8ac29d836fee5e"
   },
   {
     "id": "openluts-open-slog-to-rec709-technical",
@@ -752,7 +752,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "5fdf2bf4f23083942c0aa6870cc7fca3e9e2d482e7662a27a5da4636a0e87e56",
-    "lutPackedSha256": "f2c3575315bcd4456b2e29fa59f6cf1f5aa39269029be1b5e6c470f74beed4ed"
+    "lutPackedSha256": "17b4519b5814610ca781af980ea2851aba0d09e3908d2157ed4d50582ee6c5e6"
   },
   {
     "id": "openluts-open-slog3-to-rec709-transformer-technical",
@@ -771,7 +771,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "49da02f50ac1458a7d6a3da5b7c96ead38509952c4413dd4e94cc901791a1bc1",
-    "lutPackedSha256": "4900ba4a4af8f9f2d308fd3c7b4ef783561e6694ad33adb9fa9eecdaec92faa3"
+    "lutPackedSha256": "9281f15b271a841932c4e7bc8b4d68c9b59c2c17145b3d8ec238afec6e4ac5ff"
   },
   {
     "id": "openluts-open-soft-light-technical",
@@ -790,7 +790,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "7c019497d8a636eb2fbdba903bffcf4ca75667573dd1f6750271cf54bca46496",
-    "lutPackedSha256": "8153df4bfe914c1d2e9e5b19c6671d88a21d73a90e903f1ebe8ed71033486ec3"
+    "lutPackedSha256": "c0ee6972427a1cb9aa9b3f9c2ed81eb2f1d4f6463c0118ab671b16febbd3a66c"
   },
   {
     "id": "openluts-open-srgb-to-rec709-transformer-technical",
@@ -809,7 +809,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "75d1cf239b368e2215c837eac09097a4ec6829374b545386dea81fa96eedb401",
-    "lutPackedSha256": "a065a7cc500a9c97cbb0574731affd326440dfc11871893273bde04d3aa89bc9"
+    "lutPackedSha256": "8673c3aa319056f66b574ebe164df88ba655bbfb1eed9c3067b24224f65a9f58"
   },
   {
     "id": "openluts-open-teal-orange-creative",
@@ -828,7 +828,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "e9cbe0fc6f7adbc42798ffb729e52abe8726a32bf73dce1b935d2b2b14638d88",
-    "lutPackedSha256": "51ae6fc3abf242c039b65080078400e088e08b05a6250d42d8517a3b0e71560b"
+    "lutPackedSha256": "f923fee5bbbebf35fb507cf80c3a56558192a038e6ef5be966dadd180d32bcdd"
   },
   {
     "id": "openluts-open-teal-orange-depreciated",
@@ -847,7 +847,7 @@
     "lutSize": 64,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "eb8c5c29691e2436f7a9cbf4fba2ae3ad0adb54b1adafa50720aa08ed6776586",
-    "lutPackedSha256": "0ce46fc632062fad8a8ac2555e9ccb774df66a7bcdd082d1612f333d4c638b22"
+    "lutPackedSha256": "b86054bdf087fdd2a329ebaabfd55566f7294b2b4113b12cb7c8b6e4737499e0"
   },
   {
     "id": "slay-slay-01-amber",
@@ -866,7 +866,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "3d99e09c3115569b102cc76aa24e2a44b57a9de6fcd3346acd00cf60e9ff9e08",
-    "lutPackedSha256": "9451b5f87f1654256263cc0bac71a32ff593f32787961910dfd10a5ad5e6436d"
+    "lutPackedSha256": "6cc17d126d836cc0e565ae45256c632524a4b7aab2fed6bd80f65db155d953ef"
   },
   {
     "id": "slay-slay-02-fade",
@@ -885,7 +885,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "bfdcc419ad7a6640e91998e5cfc83befcbbb2eece7ebe5e30d949f15025c60c1",
-    "lutPackedSha256": "aebbac92d2fdaaecaf1f2031f6a75dacfe91fc009f89e29d72b062501838933d"
+    "lutPackedSha256": "a533f24606e4e77a428d4e61ff31398ed6f8b4106d0426c782fcc076989e03fd"
   },
   {
     "id": "slay-slay-03-neon",
@@ -904,7 +904,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "3120d22d9ce9b9f17b5d121824d750a52f5be5f925c7429a129be6651ebfc96d",
-    "lutPackedSha256": "ca9571efae1613c35692de66df747f6355eb5a5ce118ec781cf38a74e7f5c363"
+    "lutPackedSha256": "ed53ff2756b5ad0e72a06a000d42fefe014a3b57b68356e18fee887293e9035f"
   },
   {
     "id": "slay-slay-04-film",
@@ -923,7 +923,7 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "891675ddb17a73c420707085752ba6c7c35153a1c3fdf4be23f3e5cb2f26a6e3",
-    "lutPackedSha256": "446ff7b9eaae8d0cae956d38869e2f4bc444afb310197c8a21f486bbef206ceb"
+    "lutPackedSha256": "f38fdce18e0c1911560647b43c90e7d27afd7cca021ed487750f304c1b0ad992"
   },
   {
     "id": "slay-slay-05-portrait",
@@ -942,6 +942,6 @@
     "lutSize": 33,
     "lutEncoding": "llut-v1",
     "lutTableSha256": "0558a73912e6acf571d6f3bf67147b6deb747d86e2dfe380f655c134720c7668",
-    "lutPackedSha256": "32ac2650c9644810200183e182811a09705336f0dde96df6d4073b86625fb066"
+    "lutPackedSha256": "a394e9e7e35d4b342ee467dbd6e9d8bf360db894f135908f6d71d9661c04f8c5"
   }
 ]

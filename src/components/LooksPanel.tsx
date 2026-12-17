@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Icon } from './ui/Icon';
 import { Select, TextField } from './ui/controls';
 import { useStore, setState, type Collection } from '../state/store';
@@ -15,9 +15,12 @@ export function LooksPanel() {
   const searchInput = useRef<HTMLInputElement>(null);
   const all = useMemo(() => [...presets, ...bundled, ...customLooks], [bundled, customLooks]);
   const fav = useMemo(() => new Set(favorites), [favorites]);
+  const hasCustom = customLooks.length > 0;
+  // « Mes looks » only exists once a look has been saved; saved looks live there (and in Favoris when liked), never in Tous / Packs.
+  useEffect(() => { if (!hasCustom && collection === 'Mes looks') setState({ collection: 'Tous' }); }, [hasCustom, collection]);
   const matching = all.filter((p) => (!search || (p.name + ' ' + p.category).toLowerCase().includes(search.toLowerCase()))
-    && (category === 'Tous' || p.category === category)
-    && (collection === 'Tous' || (collection === 'Packs' && p.pack) || (collection === 'Favoris' && fav.has(p.id)) || (collection === 'Mes looks' && p.custom)));
+    && (collection === 'Mes looks' || category === 'Tous' || p.category === category)
+    && ((collection === 'Tous' && !p.custom) || (collection === 'Packs' && p.pack && !p.custom) || (collection === 'Favoris' && fav.has(p.id)) || (collection === 'Mes looks' && p.custom)));
 
   if (collapsed) return (
     <aside className="looks-panel collapsed" aria-label="Les looks (réduit)">
@@ -28,9 +31,9 @@ export function LooksPanel() {
   return (
     <aside className="looks-panel" aria-label="Les looks">
       <div className="panel-heading">
-        <div><h1>Les looks<span className="small-count" id="look-count">{all.length}</span></h1></div>
+        <div><h1>Les looks<span className="small-count" id="look-count">{all.length - customLooks.length}</span></h1></div>
         <div className="panel-heading-actions">
-          <button className="icon-button" id="save-look" aria-label="Enregistrer mon look" title="Enregistrer mon look" onClick={() => actions.attempt(actions.saveLook)}><Icon name="bookmark-plus" /></button>
+          <button className="save-look-button" id="save-look" title="Enregistrer les réglages actuels comme look" onClick={() => actions.attempt(actions.saveLook)}><span>Enregistrer mon look</span><Icon name="bookmark-plus" /></button>
           <button className="icon-button" id="collapse-left" aria-label="Réduire le panneau des looks" title="Réduire le panneau des looks" onClick={actions.toggleLeft}><Icon name="collapse-left" /></button>
         </div>
       </div>
@@ -40,16 +43,16 @@ export function LooksPanel() {
         <kbd>/</kbd>
       </div>
       <div className="collection-tabs" role="group" aria-label="Collections">
-        {(['Tous', 'Packs', 'Favoris', 'Mes looks'] as Collection[]).map((c) => (
-          <button key={c} data-collection={c} className={collection === c ? 'active' : ''} aria-pressed={collection === c} aria-label={c === 'Favoris' ? 'Looks favoris' : c === 'Mes looks' ? 'Mes looks' : undefined} title={c}
+        {(['Tous', 'Packs', 'Favoris', ...(hasCustom ? ['Mes looks'] : [])] as Collection[]).map((c) => (
+          <button key={c} data-collection={c} className={(collection === c ? 'active' : '') + (c === 'Favoris' || c === 'Mes looks' ? ' with-icon' : '')} aria-pressed={collection === c} aria-label={c === 'Favoris' ? 'Looks favoris' : undefined} title={c}
             onClick={() => setState({ collection: c })}>
-            {c === 'Favoris' ? <Icon name="heart" /> : c === 'Mes looks' ? <Icon name="bookmark" /> : c}
+            {c === 'Favoris' ? <><span>Favoris</span><Icon name="heart" /></> : c === 'Mes looks' ? <><span>Mes looks</span><Icon name="bookmark" /><b className="tab-count">{customLooks.length}</b></> : c}
           </button>
         ))}
       </div>
       <div className="collection-heading">
         <span id="collection-label">{collection === 'Tous' ? 'LA COLLECTION LUMINOS' : collection.toUpperCase()}</span>
-        <Select id="category" ariaLabel="Catégorie de looks" value={category} options={categories.map((c) => ({ value: c, label: c === 'Tous' ? 'Tout voir' : c }))} onChange={(value) => setState({ category: value })} />
+        {collection !== 'Mes looks' && <Select id="category" ariaLabel="Catégorie de looks" value={category} options={categories.map((c) => ({ value: c, label: c === 'Tous' ? 'Tout voir' : c }))} onChange={(value) => setState({ category: value })} />}
       </div>
       <div className="preset-grid" id="preset-grid">
         {matching.length ? matching.map((p) => (

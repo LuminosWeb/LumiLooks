@@ -97,6 +97,7 @@ export async function addImported(infos: platform.ImportedMedia[]) {
   const created = infos.map((info) => newMediaFile({ ...info, end: info.video?.duration || 0, duration: info.video?.duration || 0 }));
   setState((s) => ({ files: [...s.files, ...created], dirty: true }));
   await selectMedia(created[0].id);
+  for (const f of created.slice(1)) engine.ensureMediaThumb(f).catch(() => {});
   toast(`${infos.length} média${infos.length > 1 ? 's' : ''} importé${infos.length > 1 ? 's' : ''}`);
 }
 export async function selectMedia(id: string) {
@@ -297,6 +298,7 @@ export async function openProject() {
   const files = project.files.map((item) => newMediaFile({ ...(item as unknown as Partial<MediaFile>), id: item.id, name: item.name, type: item.type, url: platform.mediaUrl(item.id), path: item.path, video: item.video, lut: (item.lut as Lut | null) || null }));
   setState({ files, projectName: project.name, dirty: false, activeId: null, lookThumbs: {}, fileThumbs: {}, filmstrips: {} });
   await selectMedia(files[Math.min(project.active || 0, files.length - 1)].id);
+  for (const f of files) engine.ensureMediaThumb(f).catch(() => {});
   setState({ dirty: false });
   toast(project.errors.length ? project.errors.join(' · ') : 'Projet ouvert.', project.errors.length > 0);
 }

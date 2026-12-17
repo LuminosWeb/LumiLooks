@@ -59,75 +59,358 @@ themeButton.addEventListener("click", () => {
   }
 })();
 
-/* ---------- Comparateur du hero ---------- */
-const hero = document.querySelector(".hero");
-const comparison = document.querySelector("#comparison-image");
-const range = document.querySelector("#compare-range");
-const compareToggle = document.querySelector(".compare-toggle");
+/* ---------- Hero : la tête de lecture applique un nouveau look à chaque passage ---------- */
+(function hero() {
+  const stage = document.querySelector("[data-hero]");
+  const section = stage.closest(".hero");
+  const canvas = stage.querySelector(".hero-canvas");
+  const ctx = canvas.getContext("2d");
+  const playhead = stage.querySelector(".hero-playhead");
+  const nameEl = stage.querySelector("[data-hero-name]");
+  const tcEl = stage.querySelector("[data-hero-tc]");
+  const title = stage.querySelector("[data-hero-title]");
+  const clips = [...document.querySelectorAll("[data-hero-look]")];
+  const pauseButton = document.querySelector(".track-pause");
+  const phone = matchMedia("(max-width: 710px)");
+  // Couleur du titre posé sur la vidéo, pour chaque look : il est étalonné en même temps que l’image.
+  const looks = [
+    { name: "Original", tint: "#f4f1ec8c" },
+    { name: "Golden hour", tint: "#ffe2bd" },
+    { name: "Midnight violet", tint: "#e0d4ff" },
+    { name: "Anamorphic night", tint: "#d2e5ff" },
+  ];
+  const ROWS = looks.length, SWEEP = 2600, HOLD = 3600, FPS = 30;
+  let base = 0, target = 1, progress = 0, sweepStart = 0, sweeping = false, holdUntil = 0;
+  let paused = false, inView = true, ready = false, frame = 0;
 
-function setSplit(position) {
-  comparison.style.setProperty("--split", `${position}%`);
-  const value = String(Math.round(position));
-  if (range.value !== value) range.value = value;
-  const valueText = `${range.value} % d’image originale`;
-  if (range.getAttribute("aria-valuetext") !== valueText) range.setAttribute("aria-valuetext", valueText);
-}
+  const video = document.createElement("video");
+  video.muted = true; video.loop = true; video.playsInline = true; video.preload = "auto";
+  video.setAttribute("aria-hidden", "true");
+  // Trois tailles : 1600 px pour les grands écrans, 1280 px, 768 px pour les téléphones.
+  const screenPx = innerWidth * Math.min(devicePixelRatio || 1, 2);
+  video.src = `./assets/hero/hero-stack-${screenPx > 1700 ? 1600 : screenPx > 1000 ? 1280 : 768}.mp4`;
 
-const comparator = (() => {
-  const low = 30, high = 70, leg = 2600, hold = 900;
-  let enabled = true, inView = true, frame = 0, lastTime, phase = "idle";
-  let from = 42, to = high, elapsed = 0;
-
-  function running() { return enabled && inView && !document.hidden && !reducedMotion.matches && phase !== "intro"; }
-  function sync() {
-    compareToggle.hidden = reducedMotion.matches;
-    compareToggle.setAttribute("aria-label", enabled ? "Mettre en pause le comparateur" : "Relancer le comparateur");
-    compareToggle.querySelector("use").setAttribute("href", enabled ? "#i-player-pause" : "#i-player-play");
-    if (running()) { if (!frame) frame = requestAnimationFrame(tick); }
-    else { cancelAnimationFrame(frame); frame = 0; lastTime = undefined; }
+  const pad = n => String(n).padStart(2, "0");
+  function timecode(t) {
+    const f = Math.floor(t * FPS);
+    return `${pad(Math.floor(f / (FPS * 3600)))}:${pad(Math.floor(f / (FPS * 60)) % 60)}:${pad(Math.floor(f / FPS) % 60)}:${pad(f % FPS)}`;
   }
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    return { w, h, dpr };
+  }
+  // Une rangée de la vidéo empilée, cadrée comme object-fit: cover.
+  function drawRow(row, w, h, width = w) {
+    const rw = video.videoWidth, rh = video.videoHeight / ROWS;
+    const scale = Math.max(w / rw, h / rh), sw = w / scale, sh = h / scale;
+    // Cadrage décalé vers le bas : le pont illuminé reste dans le champ.
+    const sx = (rw - sw) * (phone.matches ? .55 : .5), sy = row * rh + (rh - sh) * .78;
+    if (width <= 0) return;
+    ctx.drawImage(video, sx, sy, width / scale, sh, 0, 0, width, h);
+  }
+  function render() {
+    if (!ready) return;
+    const { w, h, dpr } = size();
+    const x = sweeping ? progress * w : 0;
+    drawRow(base, w, h);
+    if (sweeping) drawRow(target, w, h, x);
+    const xCss = x / dpr;
+    stage.style.setProperty("--x", `${xCss}px`);
+    playhead.toggleAttribute("data-flip", xCss > canvas.clientWidth - 230);
+    tcEl.textContent = timecode(video.currentTime);
+    // Le titre : la couche du nouveau look se dévoile au passage de la tête de lecture.
+    const box = title.getBoundingClientRect(), stageBox = canvas.getBoundingClientRect();
+    const reveal = phone.matches ? progress * box.width : stageBox.left + xCss - box.left;
+    title.style.setProperty("--reveal", `${sweeping ? Math.max(0, Math.min(box.width + 8, reveal)) : 0}px`);
+  }
+  function syncTrack() {
+    const shown = sweeping ? target : base;
+    clips.forEach((clip, i) => {
+      clip.setAttribute("aria-pressed", String(i === shown));
+      clip.style.setProperty("--p", i === target && sweeping ? progress.toFixed(3) : i === base && !sweeping ? "1" : "0");
+    });
+  }
+  function settle() {
+    base = target; sweeping = false; progress = 0;
+    title.style.setProperty("--title-under", looks[base].tint);
+    title.toggleAttribute("data-graded", base !== 0);
+    stage.removeAttribute("data-sweeping");
+    holdUntil = performance.now() + HOLD;
+    syncTrack();
+  }
+  function sweepTo(index, now = performance.now()) {
+    if (sweeping) settle();
+    if (index === base) return;
+    target = index;
+    nameEl.textContent = looks[index].name;
+    title.style.setProperty("--title-over", looks[index].tint);
+    if (reducedMotion.matches) { settle(); render(); return; }
+    sweeping = true; sweepStart = now; progress = 0;
+    stage.setAttribute("data-sweeping", "");
+    syncTrack();
+  }
+  function running() { return ready && inView && !document.hidden && !paused && !reducedMotion.matches; }
   function tick(now) {
-    elapsed += now - (lastTime ?? now);
-    lastTime = now;
-    const progress = Math.min(Math.max(elapsed - hold, 0) / leg, 1);
-    setSplit(from + (to - from) * easeInOut(progress));
-    if (progress === 1) { from = to; to = to === high ? low : high; elapsed = 0; }
-    frame = requestAnimationFrame(tick);
+    frame = 0;
+    if (sweeping) {
+      progress = easeInOut(Math.min((now - sweepStart) / SWEEP, 1));
+      clips[target].style.setProperty("--p", progress.toFixed(3));
+      if (now - sweepStart >= SWEEP) settle();
+    } else if (running() && now > holdUntil) {
+      sweepTo((base + 1) % ROWS, now);
+    }
+    render();
+    if (running() || sweeping) frame = requestAnimationFrame(tick);
   }
-  function pause() { enabled = false; sync(); }
-  range.addEventListener("input", () => { setSplit(Number(range.value)); from = Number(range.value); to = from < 50 ? high : low; elapsed = hold; });
-  range.addEventListener("pointerdown", pause);
-  range.addEventListener("keydown", pause);
-  compareToggle.addEventListener("click", () => { enabled = !enabled; from = Number(range.value); elapsed = 0; sync(); });
+  function sync() {
+    const go = running();
+    if (go && video.paused) video.play().catch(() => {});
+    if (!go && !video.paused) video.pause();
+    pauseButton.hidden = reducedMotion.matches || !ready;
+    pauseButton.setAttribute("aria-label", paused ? "Reprendre la vidéo du hero" : "Mettre en pause la vidéo du hero");
+    pauseButton.querySelector("use").setAttribute("href", paused ? "#i-player-play" : "#i-player-pause");
+    if (!frame && (go || sweeping)) frame = requestAnimationFrame(tick);
+    if (!go && !sweeping) render();
+  }
+
+  video.addEventListener("loadeddata", () => {
+    ready = true;
+    stage.dataset.state = reducedMotion.matches ? "still" : "playing";
+    section.classList.add("is-ready");
+    title.style.setProperty("--title-under", looks[0].tint);
+    if (reducedMotion.matches) sweepTo(1);
+    else holdUntil = performance.now() + 900;
+    syncTrack();
+    sync();
+    render();
+  }, { once: true });
+  video.addEventListener("error", () => section.classList.add("is-ready"));
+  setTimeout(() => section.classList.add("is-ready"), 1600);
+  video.load();
+
+  clips.forEach((clip, i) => clip.addEventListener("click", () => {
+    holdUntil = performance.now() + HOLD;
+    sweepTo(i);
+    sync();
+  }));
+  pauseButton.addEventListener("click", () => { paused = !paused; sync(); });
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }).observe(stage);
   document.addEventListener("visibilitychange", sync);
   reducedMotion.addEventListener("change", sync);
-  if ("IntersectionObserver" in window) new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }, { threshold: .2 }).observe(comparison);
-
-  // Ouverture : l’original occupe l’image, puis l’étalonnage se dévoile de droite à gauche.
-  async function intro() {
-    const images = [...comparison.querySelectorAll("img")];
-    if (reducedMotion.matches) { setSplit(42); hero.classList.add("is-ready"); sync(); return; }
-    phase = "intro";
-    setSplit(100);
-    await Promise.race([Promise.all(images.map(img => img.decode().catch(() => {}))), new Promise(r => setTimeout(r, 2500))]);
-    hero.classList.add("is-ready");
-    const start = performance.now() + 350, duration = 1700;
-    await new Promise(resolve => {
-      function step(now) {
-        if (phase !== "intro") return resolve();
-        const t = Math.min(Math.max(now - start, 0) / duration, 1);
-        setSplit(100 - 58 * easeInOut(t));
-        if (t < 1) requestAnimationFrame(step); else resolve();
-      }
-      requestAnimationFrame(step);
-    });
-    phase = "loop"; from = 42; to = high; elapsed = 0;
-    sync();
-  }
-  range.addEventListener("pointerdown", () => { if (phase === "intro") { phase = "loop"; hero.classList.add("is-ready"); } }, { capture: true });
-  return { intro, sync };
+  addEventListener("resize", () => { if (!frame) render(); });
 })();
-comparator.intro();
+
+/* ---------- Vidéos d’illustration : lues quand elles sont visibles ---------- */
+const clipWatcher = (() => {
+  const visible = new Map();
+  function update(video) {
+    const wanted = visible.get(video) && !document.hidden && !reducedMotion.matches && video.dataset.wanted !== "off";
+    if (wanted && video.paused) { video.preload = "auto"; video.play().catch(() => {}); }
+    else if (!wanted && !video.paused) video.pause();
+  }
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    for (const e of entries) { visible.set(e.target, e.intersectionRatio >= .35); update(e.target); }
+  }, { threshold: [0, .35, .6] }) : null;
+  const preloader = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { e.target.preload = "auto"; preloader.unobserve(e.target); }
+  }, { rootMargin: "600px 0px" }) : null;
+  function watch(video) {
+    if (reducedMotion.matches) video.controls = true;
+    io?.observe(video); preloader?.observe(video);
+  }
+  document.addEventListener("visibilitychange", () => visible.forEach((_, v) => update(v)));
+  reducedMotion.addEventListener("change", () => visible.forEach((_, v) => { v.controls = reducedMotion.matches; update(v); }));
+  return { watch, update };
+})();
+document.querySelectorAll("[data-autoplay-clip]").forEach(v => clipWatcher.watch(v));
+
+/* ---------- En pratique : la liste de montage et son écran ---------- */
+(function seance() {
+  const list = document.querySelector("[data-edl]");
+  const events = [...list.querySelectorAll(".edl-event")];
+  const screen = document.querySelector(".screen-frame");
+  const videos = new Map([...screen.querySelectorAll("[data-clip-video]")].map(v => [v.dataset.clipVideo, v]));
+  const head = document.createElement("li");
+  head.className = "edl-head"; head.setAttribute("aria-hidden", "true");
+  list.append(head);
+  const inline = matchMedia("(max-width: 950px)");
+  let active = null, frame = 0, sectionVisible = false;
+
+  // Sur petit écran, chaque démonstration descend dans son étape ; sinon elles partagent l’écran fixe.
+  function place() {
+    for (const event of events) {
+      const video = videos.get(event.dataset.clip);
+      if (inline.matches) { event.append(video); video.dataset.wanted = "on"; clipWatcher.watch(video); }
+      else { screen.append(video); }
+    }
+    if (!inline.matches && active) activate(active, true);
+  }
+  function activate(event, force = false) {
+    if (event === active && !force) return;
+    active = event;
+    events.forEach(e => e.classList.toggle("is-active", e === event));
+    if (inline.matches) return;
+    for (const [clip, video] of videos) {
+      const on = clip === event.dataset.clip;
+      video.classList.toggle("is-active", on);
+      video.dataset.wanted = on ? "on" : "off";
+      if (on) {
+        video.preload = "auto";
+        if (!reducedMotion.matches) { video.currentTime = 0; video.play().catch(() => {}); }
+      } else if (!video.paused) video.pause();
+    }
+    const next = events[events.indexOf(event) + 1];
+    if (next) videos.get(next.dataset.clip).preload = "auto";
+  }
+  // La tête de lecture verticale suit la démonstration en cours dans son étape.
+  function tick() {
+    frame = 0;
+    if (!active) return;
+    const video = videos.get(active.dataset.clip);
+    const p = video.duration ? video.currentTime / video.duration : 0;
+    list.style.setProperty("--head", `${active.offsetTop + active.offsetHeight * (.12 + .76 * p)}px`);
+    if (sectionVisible) frame = requestAnimationFrame(tick);
+  }
+  if ("IntersectionObserver" in window) {
+    const watcher = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) activate(e.target);
+    }, { rootMargin: "-45% 0px -45% 0px" });
+    events.forEach(e => watcher.observe(e));
+    new IntersectionObserver(([e]) => {
+      sectionVisible = e.isIntersecting;
+      if (!sectionVisible && !inline.matches) videos.forEach(v => v.pause());
+      if (sectionVisible && active && !inline.matches) activate(active, true);
+      if (sectionVisible && !frame) frame = requestAnimationFrame(tick);
+    }).observe(list.closest(".seance"));
+  } else {
+    activate(events[0]);
+  }
+  activate(events[0]);
+  inline.addEventListener("change", place);
+  place();
+})();
+
+/* ---------- Effets visuels : chaque effet entre à sa manière ---------- */
+(function effects() {
+  const stage = document.querySelector("[data-effects-stage]");
+  const frame = stage.querySelector(".effects-frame");
+  const scan = frame.querySelector(".fx-scan");
+  const hold = frame.querySelector(".fx-hold");
+  const nameEl = stage.querySelector("[data-fx-name]");
+  const valuesEl = stage.querySelector("[data-fx-values]");
+  const buttons = [...document.querySelectorAll(".rack-item")];
+  const animations = { haze: "fx-haze", flare: "fx-flare", aberration: "fx-wipe", distortion: "fx-bulge", diffusion: "fx-bloom", "anamorphic-night": "fx-diagonal", "dreamy-mist": "fx-bloom", "vintage-lens": "fx-diagonal" };
+  let current = stage.dataset.effect, job = 0;
+  const src = fx => `./assets/effects/${fx}.webp`;
+
+  // Les rendus se chargent quand la section approche.
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      buttons.forEach(b => { const i = new Image(); i.src = src(b.dataset.fx); });
+      io.disconnect();
+    }, { rootMargin: "500px 0px" });
+    io.observe(stage);
+  }
+
+  async function select(button) {
+    const fx = button.dataset.fx;
+    if (fx === current) return;
+    const mine = ++job;
+    current = fx;
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    nameEl.textContent = button.querySelector(".rack-name").textContent;
+    valuesEl.textContent = button.dataset.values;
+    stage.dataset.effect = fx;
+    const img = new Image();
+    img.className = "fx-layer";
+    img.alt = button.dataset.alt;
+    img.width = 1600; img.height = 1067;
+    img.src = src(fx);
+    try { await img.decode(); } catch {}
+    if (mine !== job) return;
+    const old = [...frame.querySelectorAll(".fx-layer")];
+    const finish = () => {
+      old.forEach(o => o.remove());
+      img.classList.remove("is-entering");
+      img.classList.add("is-current");
+    };
+    if (reducedMotion.matches) { frame.prepend(img); return finish(); }
+    img.style.setProperty("--fx-anim", animations[fx] || "fx-wipe");
+    img.classList.add("is-entering");
+    frame.querySelector(".fx-original").before(img);
+    if (fx === "aberration") { scan.classList.remove("is-running"); void scan.offsetWidth; scan.classList.add("is-running"); }
+    img.addEventListener("animationend", finish, { once: true });
+  }
+  buttons.forEach(b => b.addEventListener("click", () => select(b)));
+
+  // Maintenir pour voir l’original ; au clavier, Entrée ou Espace bascule.
+  const show = on => { frame.toggleAttribute("data-holding", on); hold.setAttribute("aria-pressed", String(on)); };
+  hold.addEventListener("pointerdown", e => { e.preventDefault(); hold.setPointerCapture(e.pointerId); show(true); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => hold.addEventListener(t, () => show(false)));
+  hold.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) show(hold.getAttribute("aria-pressed") !== "true"); } });
+  hold.addEventListener("click", e => e.preventDefault());
+})();
+
+/* ---------- Espace de travail : les panneaux se replient ---------- */
+(function espace() {
+  const demo = document.querySelector("[data-espace]");
+  const screen = demo.querySelector(".espace-screen");
+  const shots = [...screen.querySelectorAll(".layout-shot")];
+  const toggles = [...demo.querySelectorAll(".panel-toggle")];
+  const status = demo.querySelector("[data-espace-status]");
+  const edge = document.createElement("span");
+  edge.className = "espace-edge"; edge.setAttribute("aria-hidden", "true");
+  screen.append(edge);
+  // Largeurs mesurées sur les captures de 1600 px : panneau des looks 420 px, réglages 336 px, rails repliés 46 px.
+  const LEFT = 420 / 1600, RIGHT = 336 / 1600, RAIL = 46 / 1600;
+  const open = { left: true, right: true };
+  let inView = false, edgeFrame = 0;
+
+  const layout = () => open.left && open.right ? "full" : !open.left && open.right ? "no-looks" : open.left ? "no-settings" : "image";
+  function show() {
+    const name = layout();
+    shots.forEach(s => s.classList.toggle("is-shown", s.dataset.layout === name));
+    toggles.forEach(t => {
+      const on = open[t.dataset.panel];
+      t.setAttribute("aria-pressed", String(on));
+      t.querySelector("[data-state-text]").textContent = on ? "Affichés" : "Masqués";
+    });
+    const text = { full: "Les deux panneaux sont affichés.", "no-looks": "Les looks sont masqués, les réglages restent affichés.", "no-settings": "Les réglages sont masqués, les looks restent affichés.", image: "Les deux panneaux sont masqués : l’image occupe tout l’espace." };
+    status.textContent = text[name];
+  }
+  // Le bord du panneau glisse pendant le fondu : un filet violet, comme la tête de lecture.
+  function sweepEdge(from, to) {
+    cancelAnimationFrame(edgeFrame);
+    if (reducedMotion.matches) return;
+    const start = performance.now();
+    edge.classList.add("is-running");
+    (function step(now) {
+      const t = Math.min((now - start) / 480, 1);
+      edge.style.setProperty("--edge", `${(from + (to - from) * easeInOut(t)) * 100}%`);
+      if (t < 1) edgeFrame = requestAnimationFrame(step);
+      else edge.classList.remove("is-running");
+    })(start);
+  }
+  function toggle(panel) {
+    open[panel] = !open[panel];
+    if (panel === "left") sweepEdge(open.left ? RAIL : LEFT, open.left ? LEFT : RAIL);
+    else sweepEdge(open.right ? 1 - RAIL : 1 - RIGHT, open.right ? 1 - RIGHT : 1 - RAIL);
+    show();
+  }
+  toggles.forEach(t => t.addEventListener("click", () => toggle(t.dataset.panel)));
+  // Les mêmes raccourcis que l’application, tant que la démonstration est à l’écran.
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { inView = e.intersectionRatio > .3; }, { threshold: [0, .3, .6] }).observe(screen);
+  document.addEventListener("keydown", e => {
+    if (!inView || !(e.ctrlKey || e.metaKey) || (e.key !== "[" && e.key !== "]")) return;
+    if (document.activeElement?.closest("input, textarea")) return;
+    e.preventDefault();
+    toggle(e.key === "[" ? "left" : "right");
+  });
+  show();
+})();
 
 /* ---------- Labo : une fenêtre de LumiLooks dans le navigateur ---------- */
 (function lab() {
@@ -480,104 +763,6 @@ comparator.intro();
   setup();
 })();
 
-/* ---------- Atelier ---------- */
-const gallery = document.querySelector("[data-gallery]");
-const tabs = [...gallery.querySelectorAll("[data-gallery-tab]")];
-const panels = [...gallery.querySelectorAll("[data-gallery-panel]")];
-const tabList = gallery.querySelector(".gallery-tabs");
-let selectedTab = 0;
-
-function selectTab(index, focus = false) {
-  selectedTab = index;
-  tabs.forEach((tab, i) => {
-    const selected = i === index;
-    tab.setAttribute("aria-selected", String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-    panels[i].toggleAttribute("data-active", selected);
-  });
-  if (focus) tabs[index].focus();
-  else if (tabList.scrollWidth > tabList.clientWidth) tabList.scrollTo({ left: tabs[index].offsetLeft - tabList.offsetLeft - 16, behavior: reducedMotion.matches ? "auto" : "smooth" });
-}
-
-tabList.setAttribute("role", "tablist");
-gallery.querySelector(".gallery-panels").setAttribute("data-enhanced", "");
-tabs.forEach((tab, index) => {
-  tab.id = `feature-tab-${index}`;
-  tab.setAttribute("role", "tab");
-  tab.setAttribute("aria-controls", panels[index].id);
-  panels[index].setAttribute("role", "tabpanel");
-  panels[index].setAttribute("aria-labelledby", tab.id);
-  tab.addEventListener("click", event => { event.preventDefault(); selectTab(index); });
-  tab.addEventListener("keydown", event => {
-    if (event.key === " ") { event.preventDefault(); selectTab(index); return; }
-    let next;
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = tabs.length - 1;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % tabs.length;
-    if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
-    if (next === undefined) return;
-    event.preventDefault();
-    selectTab(next, true);
-  });
-});
-selectTab(Math.max(0, panels.findIndex(panel => `#${panel.id}` === location.hash)));
-
-(function galleryTour() {
-  if (!("IntersectionObserver" in window)) return;
-  const toggle = document.querySelector(".gallery-toggle");
-  const toggleIcon = toggle.querySelector("use");
-  const toggleText = toggle.querySelector("span");
-  let enabled = selectedTab === 0, inView = false, timer = 0;
-
-  function updateControl() {
-    toggle.hidden = reducedMotion.matches;
-    toggleText.textContent = enabled ? "Pause" : "Lancer la visite";
-    toggleIcon.setAttribute("href", enabled ? "#i-player-pause" : "#i-player-play");
-    toggle.setAttribute("aria-label", enabled ? "Mettre en pause la visite de l’atelier" : "Lancer la visite de l’atelier");
-  }
-  function schedule() {
-    clearTimeout(timer);
-    gallery.toggleAttribute("data-touring", enabled && inView && !reducedMotion.matches && !document.hidden);
-    if (!enabled || !inView || reducedMotion.matches || document.hidden) return;
-    panels[(selectedTab + 1) % tabs.length].querySelector("img").loading = "eager";
-    timer = setTimeout(() => { selectTab((selectedTab + 1) % tabs.length); schedule(); }, 7000);
-  }
-  function stop() { enabled = false; schedule(); updateControl(); }
-  toggle.addEventListener("click", () => {
-    if (enabled) return stop();
-    enabled = true; updateControl(); schedule();
-  });
-  new IntersectionObserver(([entry]) => { inView = entry.intersectionRatio >= .35; schedule(); }, { threshold: .35 }).observe(gallery);
-  gallery.addEventListener("pointerdown", stop);
-  gallery.addEventListener("focusin", stop);
-  document.addEventListener("visibilitychange", schedule);
-  reducedMotion.addEventListener("change", () => { updateControl(); schedule(); });
-  updateControl();
-})();
-
-/* ---------- Agrandissement des captures ---------- */
-const dialog = document.querySelector(".image-dialog");
-const enlarged = dialog.querySelector("img");
-const imageViewer = dialog.querySelector(".image-viewer");
-let opener = null;
-for (const link of document.querySelectorAll("[data-zoom]")) {
-  link.addEventListener("click", event => {
-    if (typeof dialog.showModal !== "function" || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    event.preventDefault();
-    opener = link;
-    enlarged.src = link.href;
-    enlarged.alt = link.querySelector("img").alt;
-    dialog.showModal();
-    imageViewer.scrollTo(0, 0);
-  });
-}
-dialog.addEventListener("click", event => {
-  if (event.target !== dialog) return;
-  const bounds = dialog.getBoundingClientRect();
-  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-});
-dialog.addEventListener("close", () => opener?.focus());
-
 /* ---------- Film : lecture muette quand il est visible ---------- */
 (function playFilmInView() {
   if (!("IntersectionObserver" in window)) return;
@@ -601,4 +786,18 @@ dialog.addEventListener("close", () => opener?.focus());
   film.addEventListener("volumechange", () => { if (!film.muted) autoplay = false; });
   document.addEventListener("visibilitychange", syncPlayback);
   reducedMotion.addEventListener("change", syncPlayback);
+})();
+
+/* ---------- Nouveautés 2.1 : Avant / Après ou vecteurs du flou de mouvement ---------- */
+(function motionDemo() {
+  const demo = document.querySelector("[data-motion-demo]");
+  if (!demo) return;
+  const buttons = [...demo.querySelectorAll(".new-switch button")];
+  const shots = [...demo.querySelectorAll("[data-view-shot]")];
+  buttons.forEach(button => button.addEventListener("click", () => {
+    const view = button.dataset.view;
+    demo.dataset.view = view;
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    shots.forEach(s => s.classList.toggle("is-shown", s.dataset.viewShot === view));
+  }));
 })();

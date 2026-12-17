@@ -6,6 +6,7 @@ import * as actions from '../state/actions';
 import * as platform from '../lib/platform';
 import { zoomFit } from '../engine/engine';
 import { showExport } from './exportController';
+import { showBatchExport } from './BatchExportDialog';
 
 type MenuItem = { kind: 'item'; id: string; label: string; icon?: IconName; shortcut?: string; action: () => void; disabled?: boolean; hidden?: boolean }
   | { kind: 'check'; id: string; label: string; checked: boolean; action: () => void; role?: 'menuitemcheckbox' | 'menuitemradio' }
@@ -121,6 +122,7 @@ export function Header() {
     { kind: 'item', id: 'export-lumilook-menu', label: 'Exporter la correction (.lumilook)…', icon: 'file', action: () => actions.attempt(() => actions.exportCorrection('lumilook')), disabled: !hasMedia },
     { kind: 'rule' },
     { kind: 'item', id: 'export', label: 'Exporter le média…', icon: 'export', shortcut: 'Ctrl E', action: showExport, disabled: !hasMedia },
+    { kind: 'item', id: 'export-batch', label: 'Exporter plusieurs médias…', icon: 'layers', shortcut: 'Ctrl Maj E', action: showBatchExport, disabled: !hasMedia },
     { kind: 'rule' },
     { kind: 'item', id: 'quit-app', label: 'Quitter', icon: 'x', shortcut: 'Alt F4', action: async () => (await platform.appWindow()).close(), hidden: !platform.isTauri },
   ];

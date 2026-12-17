@@ -1,17 +1,44 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './ui/Icon';
 import { Slider } from './ui/controls';
-import { useStore, setState, getState, useActive } from '../state/store';
+import { useStore, setState, getState, useActive, writeStored } from '../state/store';
 import * as actions from '../state/actions';
 import * as engine from '../engine/engine';
 import { clipTime, timecode } from './time';
+
+/** Player volume: click the icon to mute / unmute, hover it for a vertical slider. Playback only: the export keeps the clip settings. */
+function VolumeControl() {
+  const muted = useStore((s) => s.muted), volume = useStore((s) => s.playbackVolume), audio = useActive()?.audio !== false;
+  const silent = muted || volume === 0 || !audio;
+  const setVolume = (v: number) => { setState({ playbackVolume: v, muted: v === 0 ? getState().muted : false }); writeStored('lumilooks.playbackVolume', v); };
+  const label = !audio ? 'Audio retiré de ce clip' : silent ? 'Activer le son' : 'Couper le son';
+  return (
+    <div className="fs-volume">
+      <button className="icon-button" id="fs-mute" aria-pressed={silent} disabled={!audio} aria-label={label} title={label}
+        onClick={() => { if (volume === 0) setVolume(60); else setState({ muted: !muted }); }}>
+        <Icon name={silent ? 'volume-off' : 'volume'} />
+      </button>
+      {audio && (
+        <div className="fs-volume-pop">
+          <Slider vertical className="fs-volume-slider" min={0} max={100} value={muted ? 0 : volume} ariaLabel="Volume de lecture" ariaValueText={(muted ? 0 : volume) + ' %'} onChange={setVolume} onReset={() => setVolume(100)} />
+          <output>{muted ? 0 : Math.round(volume)}</output>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function FullscreenControls() {
   const file = useActive(), playing = useStore((s) => s.playing), time = useStore((s) => s.time), compare = useStore((s) => s.compare), bypass = useStore((s) => s.bypass);
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     let timer = setTimeout(() => setVisible(false), 2600);
-    const wake = () => { setVisible(true); clearTimeout(timer); timer = setTimeout(() => setVisible(false), 2600); };
+    // Stay visible while the pointer is on the controls (volume slider, seek bar).
+    const wake = (event?: Event) => {
+      setVisible(true); clearTimeout(timer);
+      if ((event?.target as Element | null)?.closest?.('.fs-controls')) return;
+      timer = setTimeout(() => setVisible(false), 2600);
+    };
     window.addEventListener('pointermove', wake); window.addEventListener('keydown', wake);
     return () => { clearTimeout(timer); window.removeEventListener('pointermove', wake); window.removeEventListener('keydown', wake); };
   }, []);
@@ -19,7 +46,6 @@ function FullscreenControls() {
   if (!file) return null;
   return (
     <div className={'fs-controls' + (visible ? '' : ' idle')} role="toolbar" aria-label="Commandes du plein écran" onDoubleClick={(e) => e.stopPropagation()}>
-      <span className="fs-title">{file.name}</span>
       {file.type === 'video' && (
         <div className="fs-transport">
           <button className="icon-button" aria-label="Image précédente" onClick={() => engine.stepFrame(-1)}><Icon name="skip-back" /></button>
@@ -27,6 +53,7 @@ function FullscreenControls() {
           <button className="icon-button" aria-label="Image suivante" onClick={() => engine.stepFrame(1)}><Icon name="skip-forward" /></button>
           <Slider className="fs-seek" ariaLabel="Position de lecture" min={0} max={file.duration || 1} step={0.001} value={time} ariaValueText={clipTime(time)} onChange={engine.seek} />
           <span className="fs-time">{timecode(time)} / {timecode(file.duration)}</span>
+          <VolumeControl />
         </div>
       )}
       <div className="fs-actions">

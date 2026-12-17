@@ -18,18 +18,18 @@
 ## Aperçu
 
 <p align="center">
-  <img src="docs/screenshots/photo.webp" alt="LumiLooks : photo du lac de Braies étalonnée avec le look Kodak Portra 400, comparaison avant / après" width="900">
-  <br><em>Photo : un des 70 looks (ici Kodak Portra 400), comparaison avant / après et réglages à droite.</em>
+  <img src="docs/screenshots/photo.webp" alt="LumiLooks 2.1 : photo d’une route au coucher du soleil étalonnée avec le look Golden hour, bibliothèque de looks à gauche et réglages à droite" width="900">
+  <br><em>Photo : un des 70 looks (ici Golden hour), bibliothèque à gauche, réglages et chaîne d’effets.</em>
 </p>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/video.webp" alt="Montage d’une vidéo dans LumiLooks : bande d’images, points d’entrée et de sortie, vitesse et volume"></td>
-    <td width="50%"><img src="docs/screenshots/export-video.webp" alt="Export vidéo de LumiLooks : format, résolution, débit en kbit/s, encodage processeur ou carte graphique, taille estimée"></td>
+    <td width="50%"><img src="docs/screenshots/motion-blur.webp" alt="Flou de mouvement de LumiLooks sur une vidéo de vagues : original net à gauche, écume filée à droite"></td>
+    <td width="50%"><img src="docs/screenshots/export-batch.webp" alt="Fenêtre « Exporter plusieurs médias » : une photo et deux vidéos cochées, réglages des photos et des vidéos"></td>
   </tr>
   <tr>
-    <td align="center"><em>Vidéo : onglet Montage, découpe, vitesse et volume.</em></td>
-    <td align="center"><em>Export vidéo : débit en kbit/s, taille estimée, CPU ou GPU.</em></td>
+    <td align="center"><em>Nouveau : flou de mouvement façon RSMB, avant / après.</em></td>
+    <td align="center"><em>Nouveau : export de plusieurs photos et vidéos à la fois.</em></td>
   </tr>
 </table>
 
@@ -49,10 +49,11 @@ Aucun compte, aucun abonnement, aucun filigrane. Vos médias restent sur votre o
 
 ## Fonctionnalités
 
-- **70 looks** : 19 looks LumiLooks (dont 3 looks « Optique »), 24 émulations de pellicules (Kodak, Fuji, Ilford, Agfa), DAEDAL Cinematic, slay Cinematic et OpenLUTs. Intensité réglable, favoris et looks personnels.
-- **Lumière, couleur et courbes** : exposition, hautes lumières, ombres, blancs, noirs, balance des blancs, vibrance, mélangeur TSL sur 8 plages, courbes RVB et par canal, roues de colorimétrie.
-- **Effets d’objectif** (inspirés de Magic Bullet Looks, implémentés en WebGL) :
-  - **Haze / Flare** — voile lumineux d’une source hors champ, teinte, étendue et position réglables ;
+- **70 looks** : 19 looks LumiLooks (dont 3 looks « Optique »), 24 émulations de pellicules (Kodak, Fuji, Ilford, Agfa), DAEDAL Cinematic, slay Cinematic et OpenLUTs. Intensité réglable, favoris et looks personnels, rangés dans leur propre onglet « Mes looks ».
+- **Lumière, couleur et courbes** : exposition, hautes lumières, ombres, blancs, noirs, balance des blancs dans un cercle (température et teinte), vibrance, mélangeur TSL sur 8 plages, courbes RVB et par canal, roues de colorimétrie.
+- **Effets d’objectif** (inspirés de Magic Bullet Looks, implémentés en WebGL), chacun avec un œil pour le masquer sans perdre ses réglages :
+  - **Flou de mouvement** (nouveau en 2.1, vidéo) — à la manière de RSMB : flux optique entre images voisines, puis flou le long des vecteurs ; quantité jusqu’à 720° d’obturateur, qualité, précision, lissage, déplacement maximal, seuil, séparation premier plan / fond, affichage des vecteurs ;
+  - **Haze / Flare** — voile lumineux d’une source hors champ, couleur dans un cercle, étendue et position réglables ;
   - **Flare anamorphique** — traînées horizontales nées des hautes lumières ;
   - **Aberration chromatique** — franges rouge / bleu vers les bords ;
   - **Distorsion de l’objectif** — barillet ou coussinet, recadrage automatique ;
@@ -61,7 +62,8 @@ Aucun compte, aucun abonnement, aucun filigrane. Vos médias restent sur votre o
 - **Corrections colorimétriques réutilisables** : l’export **.cube** reste une LUT 3D standard (DaVinci Resolve, Premiere, Final Cut…) et contient aussi tous les réglages LumiLooks. Réimporté dans LumiLooks, il **restaure l’intégralité des paramètres**, y compris le grain et les effets qu’une LUT ne peut pas contenir. Format `.lumilook` (JSON) également disponible.
 - **Vidéo** : lecture, découpe image par image, vitesse, volume, onglets Étalonnage / Montage.
 - **Plein écran exclusif** (touche `F`, double-clic ou bouton) : seule l’image ou la vidéo, commandes discrètes qui disparaissent.
-- **Interface** : panneaux Looks et Réglages réductibles indépendamment (`Ctrl [` / `Ctrl ]`), thème sombre ou clair, avant / après, histogramme RVB, icônes SVG pleines.
+- **Interface** : panneaux Looks et Réglages réductibles indépendamment (`Ctrl [` / `Ctrl ]`), bande des médias et timeline repliables, thème sombre ou clair, avant / après, histogramme RVB, icônes SVG pleines.
+- **Export groupé** (nouveau en 2.1) : plusieurs photos et vidéos d’un coup, chacune avec son étalonnage, dans un dossier, sans jamais remplacer un fichier existant (`Ctrl Maj E`).
 - **Export photo** : PNG, JPG, WebP ou PDF, largeur et hauteur libres avec option pour conserver les proportions d’origine.
 - **Export vidéo** : MP4, WebM, MOV, AVI, WMV en 720p, 1080p, 4K ou résolution d’origine ; qualité, **débit en kbit/s**, **taille de fichier estimée**, et choix du **rendu processeur (CPU) ou carte graphique (GPU)** — NVIDIA NVENC, AMD AMF, Intel Quick Sync, Apple VideoToolbox — avec ses conséquences sur la vitesse et la qualité.
 
@@ -71,7 +73,7 @@ Aucun compte, aucun abonnement, aucun filigrane. Vos médias restent sur votre o
 | --- | --- |
 | Importer des médias | `Ctrl O` |
 | Ouvrir / enregistrer un projet | `Ctrl Maj O` / `Ctrl S` |
-| Exporter | `Ctrl E` |
+| Exporter · plusieurs médias | `Ctrl E` · `Ctrl Maj E` |
 | Annuler / Rétablir | `Ctrl Z` / `Ctrl Maj Z` |
 | Avant / Après · Original | `C` · `B` |
 | Plein écran · quitter | `F` (ou double-clic) · `Échap` |
@@ -129,7 +131,7 @@ branding/            Logo, icônes d’application et favicons (16 → 512 px, .
 
 1. Mettez à jour la version dans `package.json`, `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml`.
 2. Poussez une étiquette (`git tag v2.0.0 && git push origin v2.0.0`) ou lancez **Actions → Build & release → Run workflow** : l’étiquette `v<version>` est alors créée automatiquement.
-3. Le workflow **Build & release** compile Windows x64, macOS arm64, macOS x64 et Linux (.deb + AppImage), puis publie les fichiers et `SHA256SUMS.txt` dans une Release GitHub. Copiez-les ensuite sur [lumilooks.luminosweb.com](https://lumilooks.luminosweb.com).
+3. Le workflow **Build & release** compile Windows x64, macOS arm64, macOS x64 et Linux (.deb + AppImage), puis publie les fichiers et `SHA512SUMS.txt` dans une Release GitHub. Copiez-les ensuite sur [lumilooks.luminosweb.com](https://lumilooks.luminosweb.com).
 
 ## Licences et crédits
 

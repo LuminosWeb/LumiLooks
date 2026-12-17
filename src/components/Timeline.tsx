@@ -1,14 +1,14 @@
 import { useRef } from 'react';
 import { Icon } from './ui/Icon';
 import { Check, Disclosure, NumberField, Select, Slider } from './ui/controls';
-import { useActive, useStore, updateActive } from '../state/store';
+import { useActive, useStore, updateActive, setState, writeStored } from '../state/store';
 import * as actions from '../state/actions';
 import * as engine from '../engine/engine';
 import { clipTime } from './time';
 
 export function Timeline() {
   const f = useActive(), time = useStore((s) => s.time), filmstrip = useStore((s) => (f ? s.filmstrips[f.id] : undefined)), thumb = useStore((s) => (f ? s.fileThumbs[f.id] : undefined));
-  const track = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null), collapsed = useStore((s) => s.timelineCollapsed);
   if (!f || f.type !== 'video') return null;
   const left = (f.start / f.duration) * 100, right = (f.end / f.duration) * 100;
   const frames = filmstrip || (thumb ? Array(10).fill(thumb) : []);
@@ -30,17 +30,21 @@ export function Timeline() {
   });
   const fps = Math.max(1, Number(f.video?.fps) || 30);
   return (
-    <section className="timeline" id="timeline" aria-label="Découpe de la vidéo">
+    <section className={'timeline' + (collapsed ? ' collapsed' : '')} id="timeline" aria-label="Découpe de la vidéo">
       <div className="timeline-top">
-        <span><Icon name="scissors" /> Cliquez pour naviguer · Poignées pour couper</span>
+        <button type="button" className="strip-toggle timeline-toggle" id="toggle-timeline" aria-expanded={!collapsed} aria-controls="clip-track" title={collapsed ? 'Afficher la timeline' : 'Réduire la timeline'}
+          onClick={() => { setState({ timelineCollapsed: !collapsed }); writeStored('lumilooks.timelineCollapsed', !collapsed); }}>
+          <Icon name="scissors" /> {collapsed ? 'Timeline' : 'Cliquez pour naviguer · Poignées pour couper'}<Icon name={collapsed ? 'chevron-up' : 'chevron-down'} className="strip-chevron" />
+        </button>
         <span id="trim-duration">{((f.end - f.start) / f.speed).toFixed(2)} s conservées</span>
-        <Disclosure id="trim-precise" label="Réglage précis">
+        {!collapsed && <Disclosure id="trim-precise" label="Réglage précis">
           <label>Entrée <NumberField id="trim-start" min={0} max={Math.max(0, f.end - 0.01)} step={0.01} decimals={2} value={f.start} ariaLabel="Point d’entrée en secondes" onChange={(v) => actions.trim('start', v)} /> s</label>
           <button className="icon-button" id="set-in" aria-label="Définir le point d’entrée ici" title="Point d’entrée ici · I" onClick={() => actions.trim('start', engine.videoOf(f)?.currentTime ?? 0)}><Icon name="bracket" /></button>
           <label>Sortie <NumberField id="trim-end" min={f.start + 0.01} max={f.duration} step={0.01} decimals={2} value={f.end} ariaLabel="Point de sortie en secondes" onChange={(v) => actions.trim('end', v)} /> s</label>
           <button className="icon-button" id="set-out" aria-label="Définir le point de sortie ici" title="Point de sortie ici · O" onClick={() => actions.trim('end', engine.videoOf(f)?.currentTime ?? f.duration)}><Icon name="bracket" /></button>
-        </Disclosure>
+        </Disclosure>}
       </div>
+      {!collapsed && <>
       <div className="clip-track" id="clip-track" ref={track}>
         <div className="clip-filmstrip" id="clip-filmstrip">{frames.map((src, i) => <img key={i} src={src} alt="" draggable={false} />)}</div>
         <div className="trim-shade trim-shade-left" style={{ width: left + '%' }} />
@@ -59,6 +63,7 @@ export function Timeline() {
         <Check id="audio" checked={f.audio} label="Conserver l’audio" onChange={(v) => { updateActive({ audio: v }); actions.commit(); }} />
         <span>Un clip · découpe et vitesse</span>
       </div>
+      </>}
     </section>
   );
 }

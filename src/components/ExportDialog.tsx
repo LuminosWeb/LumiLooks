@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './ui/Icon';
 import { Check, Dialog, NumberField, Progress, Select, Slider } from './ui/controls';
 import { activeFile, getState, setState, toast, useActive, useStore, type MediaFile } from '../state/store';
-import { ColorRenderer } from '../lib/renderer';
+import { renderImage, renderVideo, type VideoJob } from './exportRender';
 import { defaultVideoResolution, exportGeometry, geometry, linkedSize } from '../lib/geometry';
 import { imageFormat, imageFormats, videoFormat, videoFormats } from '../lib/exportFormats';
 import { clampBitrate, encoderNotes, estimateBytes, estimateImageBytes, formatBytes, qualityLabels, recommendedBitrate, MAX_KBPS, MIN_KBPS, type EncoderKind, type Quality } from '../lib/videoEstimate';
@@ -53,7 +53,7 @@ function ImageOptions({ file, onRun, busy }: { file: MediaFile; onRun: (opts: { 
   );
 }
 
-interface VideoChoice { format: string; resolution: string; fps: number; quality: Quality; bitrate: number; encoder: EncoderKind }
+type VideoChoice = VideoJob;
 
 function VideoOptions({ file, onRun, busy }: { file: MediaFile; onRun: (choice: VideoChoice) => void; busy: boolean }) {
   const sourceFps = [24, 25, 30, 60].reduce((best, p) => (Math.abs(p - (file.video?.fps || 30)) < Math.abs(best - (file.video?.fps || 30)) ? p : best));
@@ -134,36 +134,16 @@ export function ExportDialog() {
   const close = () => { if (!getState().exporting) setState({ dialog: null }); };
 
   async function runImage(opts: { format: string; width: number; height: number }) {
-    const f = activeFile()!, rt = engine.runtime.get(f.id);
-    if (!rt) return;
+    const f = activeFile()!;
     setBusy(true);
     try {
       const profile = imageFormat(opts.format), name = platform.stem(f.name) + '-LumiLooks.' + profile.extension;
-      if (opts.format === 'pdf' && !platform.isTauri) throw Error('Utilisez l’application de bureau pour exporter un PDF.');
       let path: string | null = null;
       if (platform.isTauri) {
         path = await platform.pickSavePath('Exporter l’image', name, [{ name: profile.label, extensions: [profile.extension] }]);
         if (!path) { setBusy(false); return; }
       }
-      setPhase({ kind: 'progress', label: 'Rendu de l’image', percent: 30, detail: `${opts.width} × ${opts.height} pixels` });
-      await new Promise((r) => setTimeout(r, 30));
-      const g = geometry(f.width, f.height, f.rotation, f.aspect);
-      const canvas = document.createElement('canvas'), output = new ColorRenderer(canvas);
-      try {
-        if (opts.width > output.maxSize || opts.height > output.maxSize) throw Error(`Votre carte graphique accepte au plus ${output.maxSize} pixels de côté.`);
-        output.update(f.settings, f.enabled, f.lut);
-        output.render(rt.source, f.width, f.height, { width: opts.width, height: opts.height, crop: g.crop, rotation: f.rotation, seed: 1 });
-        setPhase({ kind: 'progress', label: 'Encodage du fichier', percent: 70, detail: profile.label });
-        if (opts.format === 'pdf') {
-          const pixels = output.readPixelsTopDown();
-          path = await platform.saveImage(path!, 'pdf', pixels, opts.width, opts.height);
-        } else {
-          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, profile.mime, 0.95));
-          if (!blob) throw Error('L’image est trop grande. Choisissez une résolution plus petite.');
-          if (platform.isTauri) path = await platform.saveImage(path!, opts.format, new Uint8Array(await blob.arrayBuffer()));
-          else platform.downloadBlob(blob, name);
-        }
-      } finally { output.dispose(); }
+      path = await renderImage(f, opts, path, (p) => setPhase({ kind: 'progress', ...p }));
       setPhase({ kind: 'done', path });
       toast('Export terminé. Votre création est prête.');
     } catch (error) {
@@ -181,40 +161,14 @@ export function ExportDialog() {
     engine.stopPlayback();
     setState({ exporting: true });
     cancelled.current = false;
-    let renderer: ColorRenderer | null = null;
     try {
-      setPhase({ kind: 'progress', label: 'Préparation de l’export', percent: 0, detail: 'Analyse de la vidéo…' });
-      const info = await platform.exportStart({ id: f.id, output: path, start: f.start, end: f.end, speed: f.speed, volume: f.volume, audio: f.audio, rotation: f.rotation, aspect: f.aspect, resolution: choice.resolution, fps: choice.fps, quality: choice.quality, format: choice.format, encoder: choice.encoder, bitrate: choice.bitrate });
-      const canvas = document.createElement('canvas');
-      renderer = new ColorRenderer(canvas);
-      renderer.update(f.settings, f.enabled, f.lut);
-      const started = performance.now();
-      let frames = 0, next = platform.exportReadFrame();
-      next.catch(() => {});
-      for (;;) {
-        const buffer = await next;
-        if (cancelled.current) break;
-        if (!buffer || buffer.byteLength === 0) break;
-        next = platform.exportReadFrame();
-        next.catch(() => {});
-        renderer.render(new Uint8Array(buffer), info.sourceWidth, info.sourceHeight, { width: info.width, height: info.height, crop: info.crop, rotation: f.rotation, seed: 1 + Math.floor((frames * 1000) / info.fps) });
-        await platform.exportWriteFrame(renderer.readPixelsTopDown());
-        frames++;
-        if (frames === 1 || frames % 3 === 0) {
-          const elapsed = (performance.now() - started) / 1000, eta = Math.max(0, (elapsed / frames) * (info.total - frames));
-          setPhase({ kind: 'progress', label: `Rendu de votre vidéo · ${info.engine.label}`, percent: Math.min(99, Math.round((frames / info.total) * 100)), detail: `${frames} / ${info.total} images · ${eta < 60 ? Math.ceil(eta) + ' s' : Math.ceil(eta / 60) + ' min'} restantes environ` });
-        }
-      }
-      if (cancelled.current) { await platform.exportCancel(); setState({ dialog: null }); toast('Export annulé.'); return; }
-      setPhase({ kind: 'progress', label: 'Finalisation du fichier', percent: 99, detail: `${frames} images encodées` });
-      const output = await platform.exportFinish();
+      const output = await renderVideo(f, choice, path, (p) => setPhase({ kind: 'progress', ...p }), () => cancelled.current);
+      if (output === null) { setState({ dialog: null }); toast('Export annulé.'); return; }
       setPhase({ kind: 'done', path: output });
       toast('Export terminé. Votre création est prête.');
     } catch (error) {
-      await platform.exportCancel().catch(() => {});
       if (!cancelled.current) { setPhase({ kind: 'options' }); toast((error as Error).message || String(error), true); }
     } finally {
-      renderer?.dispose();
       setState({ exporting: false });
       setBusy(false);
     }

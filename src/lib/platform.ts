@@ -36,7 +36,7 @@ export async function pickMediaPaths(): Promise<string[]> {
 }
 
 /* Automated tests set these to bypass native dialogs; they are consumed once. */
-function forcedPath(key: '__lumilooksNextSavePath' | '__lumilooksNextOpenPath') {
+function forcedPath(key: '__lumilooksNextSavePath' | '__lumilooksNextOpenPath' | '__lumilooksNextFolder') {
   const w = window as unknown as Record<string, unknown>, value = w[key];
   if (typeof value !== 'string') return null;
   delete w[key];
@@ -50,6 +50,16 @@ export async function pickOpenPath(title: string, filters: { name: string; exten
   const result = await open({ title, multiple: false, directory: false, filters });
   return typeof result === 'string' ? result : null;
 }
+
+export async function pickFolder(title: string) {
+  const forced = forcedPath('__lumilooksNextFolder');
+  if (forced) return forced;
+  const { open } = await import('@tauri-apps/plugin-dialog');
+  const result = await open({ title, multiple: false, directory: true });
+  return typeof result === 'string' ? result : null;
+}
+/** Free path « stem.ext » (or « stem (2).ext »…) inside a folder. */
+export const uniquePath = (dir: string, stem: string, ext: string) => invoke<string>('unique_path', { dir, stem, ext });
 
 export async function pickSavePath(title: string, defaultPath: string, filters: { name: string; extensions: string[] }[]) {
   const forced = forcedPath('__lumilooksNextSavePath');
