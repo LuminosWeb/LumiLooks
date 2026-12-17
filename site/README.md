@@ -5,7 +5,7 @@ Site statique de présentation de LumiLooks (HTML, CSS et JavaScript, sans étap
 ## Mise en ligne
 
 1. Copiez le contenu de ce dossier à la racine du site sur le serveur.
-2. Les boutons macOS et Linux pointent vers la Release GitHub ; le bouton Windows vers `downloads/`. Pour tout héberger sur le serveur, placez dans `downloads/` les fichiers de la [Release](https://github.com/LuminosWeb/LumiLooks/releases/latest) correspondante :
+2. Placez dans `downloads/` les fichiers de la [Release](https://github.com/LuminosWeb/LumiLooks/releases/latest) correspondante :
    `LumiLooks-<version>-Setup.exe`, `LumiLooks-<version>-macos-arm64.zip`, `LumiLooks-<version>-macos-x64.zip`,
    `lumilooks_<version>_amd64.deb`, `LumiLooks-<version>-linux-x86_64.AppImage` et `SHA512SUMS.txt`.
 3. Vérifiez-les : `cd downloads && sha512sum -c SHA512SUMS.txt`.
