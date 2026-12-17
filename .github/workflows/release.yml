@@ -24,13 +24,11 @@ jobs:
             runner: windows-latest
             target: x86_64-pc-windows-msvc
             bundles: nsis
-          - label: macos-arm64
+          # Les deux Mac sur un seul runner : GitHub manque souvent de runners macOS, un second job peut ne jamais démarrer.
+          - label: macos
             runner: macos-latest
             target: aarch64-apple-darwin
-            bundles: app
-          - label: macos-x64
-            runner: macos-latest
-            target: x86_64-apple-darwin
+            target2: x86_64-apple-darwin
             bundles: app
           - label: linux-x64
             runner: ubuntu-22.04
@@ -54,7 +52,7 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.target2 && format('{0},{1}', matrix.target, matrix.target2) || matrix.target }}
 
       - uses: swatinem/rust-cache@v2
         with:
@@ -73,6 +71,12 @@ jobs:
       - name: Build
         run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
 
+      - name: Second target (macOS Intel)
+        if: matrix.target2
+        run: |
+          node scripts/fetch-ffmpeg.mjs --target ${{ matrix.target2 }}
+          npx tauri build --target ${{ matrix.target2 }} --bundles ${{ matrix.bundles }}
+
       - name: Collect release files
         shell: bash
         run: |
@@ -83,10 +87,9 @@ jobs:
           case "${{ matrix.label }}" in
             windows-x64)
               cp "$(ls "$BUNDLE"/nsis/*.exe | head -n1)" "release/LumiLooks-$VERSION-Setup.exe" ;;
-            macos-arm64)
-              ditto -c -k --sequesterRsrc --keepParent "$BUNDLE/macos/LumiLooks.app" "release/LumiLooks-$VERSION-macos-arm64.zip" ;;
-            macos-x64)
-              ditto -c -k --sequesterRsrc --keepParent "$BUNDLE/macos/LumiLooks.app" "release/LumiLooks-$VERSION-macos-x64.zip" ;;
+            macos)
+              ditto -c -k --sequesterRsrc --keepParent "$BUNDLE/macos/LumiLooks.app" "release/LumiLooks-$VERSION-macos-arm64.zip"
+              ditto -c -k --sequesterRsrc --keepParent "src-tauri/target/${{ matrix.target2 }}/release/bundle/macos/LumiLooks.app" "release/LumiLooks-$VERSION-macos-x64.zip" ;;
             linux-x64)
               cp "$(ls "$BUNDLE"/deb/*.deb | head -n1)" "release/lumilooks_${VERSION}_amd64.deb"
               cp "$(ls "$BUNDLE"/appimage/*.AppImage | head -n1)" "release/LumiLooks-$VERSION-linux-x86_64.AppImage" ;;
