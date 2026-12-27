@@ -1,0 +1,27 @@
+{
+  "version": "2.2.1",
+  "notes": "https://github.com/LuminosWeb/LumiLooks/releases/tag/v2.2.1",
+  "pub_date": "2026-12-27T13:47:43.439Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVnBkTkJZSDlMbDZPR1ZydnRBMEhTWUhRd2REVUVGbTJxb1BjTjhJR01YRXVpSHBkRkRRSW1qVSt1Sm5vMS9vK2s5UXp5V3ozNHZXcUlCS1pUSlZmanpYc0Y5RTNKN1FNPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc5MjU1CWZpbGU6THVtaUxvb2tzLTIuMi4xLVNldHVwLmV4ZQl2ZXJzaW9uOjIuMi4xCitLOWpTWWJFMW1QNk5lUEJMWms5ZmtJencrYmZGRzFUNi9HQngxQWdVcy9BQktsU21OUGwyVVFHS21kVXlpZ1pCbSt5MHl0OHhtbW9Nc3JCT2s0L0JnPT0K",
+      "url": "https://github.com/LuminosWeb/LumiLooks/releases/download/v2.2.1/LumiLooks-2.2.1-Setup.exe"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVnBkTkJZSDlMbDFVVmlCV0tIRjlQNHNDOE02aFV4dElUQkN2eW1qTnFycFU2Wkx0aFB5U2ZXRERMVHBLd2tGY1o1cW1hMWFyUU5hQk8yaExwNUVCcWRTT2xobHhtZUFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc5MjU2CWZpbGU6THVtaUxvb2tzLTIuMi4xLW1hY29zLWFybTY0LmFwcC50YXIuZ3oJdmVyc2lvbjoyLjIuMQpIaVJHRXc2VkJUUVM5dGRsMnlYQlE1amp3VUVxTCtHRUs4QkU3M3NaK2xPa2JUZy9KWXVhNXh0QXBpeEFTeDlKUlcwK1A2YzZtUzVpaE8zZTlWSlNEUT09Cg==",
+      "url": "https://github.com/LuminosWeb/LumiLooks/releases/download/v2.2.1/LumiLooks-2.2.1-macos-arm64.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVnBkTkJZSDlMbDNTZXp4ZEltMmdTU2xqSHJWM2hydHpjSGtwMTZsQjF6RTFlNnd3VkRFVzFhbE9BMCsveEdaZlJCTFYxblVKWHBCL1B2cmtiazZJK25BaUtUUVlVeVE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc5MjU3CWZpbGU6THVtaUxvb2tzLTIuMi4xLW1hY29zLXg2NC5hcHAudGFyLmd6CXZlcnNpb246Mi4yLjEKZHV1dDFMeHphRlNoZ1J5MGRySStGTkZXY21EbmhWdy9BSkgzYnprWi9RazBpc09laHRIa2tJb1JuZjVnYXlEeFpkV2FMaGRLM1ZqN0c2RHNxK01NQlE9PQo=",
+      "url": "https://github.com/LuminosWeb/LumiLooks/releases/download/v2.2.1/LumiLooks-2.2.1-macos-x64.app.tar.gz"
+    },
+    "linux-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVnBkTkJZSDlMbDlrbjh1MldCaDIyeXZZWXZTUXc0d3dYU0Q2R1EyMzRtVnl0dksyRHNTZGtlbEdwQ0xPQ2dUOUI0S3RoZVJxYzZNV1pHODdYSHBQTzJnYlpxbmdkaXdzPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc5MjYzCWZpbGU6THVtaUxvb2tzLTIuMi4xLWxpbnV4LXg4Nl82NC5BcHBJbWFnZQl2ZXJzaW9uOjIuMi4xCkhLQnBmWCt5SEhMakU1ZkYxNGtVV3YyMTlkNkRJS2tzK0doM3g3bTRESHo4dmxBbXlMc1dPa1k1czRRSTVFYUlQMllSRWhkSHlGYVdQcExyb0dQaUFnPT0K",
+      "url": "https://github.com/LuminosWeb/LumiLooks/releases/download/v2.2.1/LumiLooks-2.2.1-linux-x86_64.AppImage"
+    },
+    "linux-x86_64-deb": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRVnBkTkJZSDlMbHd3dk13MWVyT05DbHVkbUM3WGRKQXFQdnFzKzcyRVlEeHhFS01PaDZha2ZXWjRnbHIyemJDME44UXFnSXR0TGxzNFNIUU92TWlheTJZT080aHZyZFFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4Mzc5MjU4CWZpbGU6bHVtaWxvb2tzXzIuMi4xX2FtZDY0LmRlYgl2ZXJzaW9uOjIuMi4xCkFDUEVkeURkYlhwYW4xWjVvVmloQlVqUU9xaW5UVlNTOGQrVEVaMEtQUmI2OElsOGFiVzNqTi9WZTdibkwvdGNzd2pBQTIrdEpFMFZqK1pJUFBpcEJ3PT0K",
+      "url": "https://github.com/LuminosWeb/LumiLooks/releases/download/v2.2.1/lumilooks_2.2.1_amd64.deb"
+    }
+  }
+}

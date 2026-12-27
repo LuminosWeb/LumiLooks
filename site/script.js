@@ -445,7 +445,7 @@ const inOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 /* ---------- Léger : dix photos se posent une à une, jusqu’à l’équilibre. Ensuite, la balance penche du côté où l’on appuie. ---------- */
 (function weigh() {
   const box = $("[data-weigh]"), video = $("video", box), live = $("[data-weigh-live]"), again = $("[data-weigh-again]"), count = $("[data-weigh-count]"), size = $("[data-weigh-size]");
-  // Une photo se pose toutes les 0,26 s ; chacune pèse 3,8 Mo.
+  // Une photo se pose toutes les 0,26 s ; chacune pèse 3,9 Mo.
   const TOTAL = 10, landed = time => clamp(Math.floor((time - .62) / .26 + 1.001), 0, TOTAL);
   const mode = () => root.dataset.theme === "dark" ? "sombre" : "clair";
   let state = "still", shown = TOTAL, seen = false, resting = false;
@@ -453,7 +453,7 @@ const inOut = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
     if (n === shown) return;
     shown = n;
     count.textContent = `${n}\u00a0${n > 1 ? "photos" : "photo"}`;
-    size.textContent = `${(n * 3.8).toFixed(1).replace(".", ",").replace(",0", "")}\u00a0Mo`;
+    size.textContent = `${(n * 3.9).toFixed(1).replace(".", ",").replace(",0", "")}\u00a0Mo`;
   }
 
   // Les pièces de la balance, à leur place dans une image de 1600 × 1000 : gauche, haut, largeur, hauteur, point d’attache.
