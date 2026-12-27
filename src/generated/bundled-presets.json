@@ -12,8 +12,8 @@
     "lutPath": "assets/lut-packs/daedal-teal-orange.llut",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "f4b036bfe12e6d565c44b4511dbf649ee5191d70a90a2b5b105297f638d1a03d",
-    "lutPackedSha256": "bedec91ec19ef3c6ec0d61b3b31e31685e37dfbe19767a2ac209d5b9dcfe6705"
+    "lutTableSha512": "b1c7071cef9a46a14f9291ac949b3fb4db285c180b859dc2dda57ecfcbda2d3af5db047ed94a919a46c719f7c3dd5cdef92ded558f77d2879a3f9215cdaabd8d",
+    "lutPackedSha512": "e4d200f8478134c23bce36a188de00bce2e61fe76588bf94982da417dfb232513d9be57c86f75ae3a01b70b6327e5828150a9719590794814028fec9f00419b2"
   },
   {
     "id": "daedal-blockbuster",
@@ -28,8 +28,8 @@
     "lutPath": "assets/lut-packs/daedal-blockbuster.llut",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "12e1087fcc80a8f73542d1f6ef14381dd8ab719021d77f98f2adf503903531d5",
-    "lutPackedSha256": "cf57ecb3d4a5110f8a8166c81845645641dbb97ec42f67dad1e87b35ca7c61f7"
+    "lutTableSha512": "a5ec969379ff78266440c86449a3efdf4b88cbf445206ec604a131325750e978ce690419d9da1d19db57a63ad9ed34f04d23de40994d6497b9c79147cde79f34",
+    "lutPackedSha512": "6aec0ed80ba8abb29685988da0ffc6bac5b71df6eaf99c0b6bba8976a08f0341313f54d175fac6939530149239dad82fd638c006944344a07b7f5b465c7df7b6"
   },
   {
     "id": "daedal-nordic",
@@ -44,8 +44,8 @@
     "lutPath": "assets/lut-packs/daedal-nordic.llut",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "15fecf29c7046d2c9588ebcf078d3c6c69fd8f2ade14892933be9b6c48c000cd",
-    "lutPackedSha256": "42f12618682703b80a38d0d669f856d9dd848222d204fb9673c6efc74f0e1cd2"
+    "lutTableSha512": "762c2c8da62e5c7fe299e635cc8b654dd184b54800a3c66a4f316839666db6489a0f29979e2e10ffba17a889f180b4f3ab5086fc1b42e0a310cc2fad2d7221cf",
+    "lutPackedSha512": "a1d5cdeb8a03b88ed60938243e6a878b03507435c83bb86443f32a98710b13f4e667717914d1cd5649813cda82b66f028805038f48933b2475e5649b247d6a04"
   },
   {
     "id": "daedal-desert",
@@ -60,8 +60,8 @@
     "lutPath": "assets/lut-packs/daedal-desert.llut",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "d9efbf50a786c2e6fd1c241276387f1ea67c3a0d6f20a9a0c09efe55c079951c",
-    "lutPackedSha256": "43646963ec6743e553367c92c4efb2b1db4f74e8b2a4ec0eb7fd3471d7343425"
+    "lutTableSha512": "fc658f4098c29c8b01761379e43e7cb02092cd649188ccb96d6af44ea72e93bbcb0f287a53a00037250bcd34b73bb7ae0f82f15347a0dc999460d286220abcb8",
+    "lutPackedSha512": "673ece12ee8d17a36ac9d86221e7c74b9df1bb695257fbc465a60b8f7028bbb386a5ca63bf0da181df7b4e79f23557ce87601c1469a32aa4eca41a5b7470ccce"
   },
   {
     "id": "daedal-moody",
@@ -76,8 +76,8 @@
     "lutPath": "assets/lut-packs/daedal-moody.llut",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "a0524dfc044c3663388ae6dc103ca730dba917e4f2f2ed8cddb64eef9c91fcaf",
-    "lutPackedSha256": "48b866556be926ea39442ab2e4831dbcf037bcbf82a354e1dd69515158b33760"
+    "lutTableSha512": "ae9c4f1b2481c1879f7cf720236f7a97b6e3685f176b598cf9f4d7bd3a595ade6148ebe91e9a26d1e57044330a0c6a8585ed28bc7091b2eefb88f87f91f04aa9",
+    "lutPackedSha512": "7ddf9d3145c6ff83a086d73c23426ab625817c560e2f13833a1655c71bacb8ec73ff0e92dcc9803543fb1f4fa6257cf618c4e966e24482871c8c0a87fdbbb6a5"
   },
   {
     "id": "daedal-bleach-bypass",
@@ -92,8 +92,8 @@
     "lutPath": "assets/lut-packs/daedal-bleach-bypass.llut",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "6dd3fe0ca08ec93d5c0c36723199afd41ae314f26e824bf58fe8ac07eaf997bc",
-    "lutPackedSha256": "d7e40ebb4054d4529a11383dc2bcbd2d84ce4d509a3e483e5aaab3985037111d"
+    "lutTableSha512": "cf967ff2780f32fe0e1d8a8a4c54a979c6eedfdb4db14147398d086174b7374bd4e6fa590a0ea5b381832bd22e8f62b64bac340990a8f9b36f2a7e4c044f023e",
+    "lutPackedSha512": "d78ff9df69d92fa02b3a4f567260e7792ae8baeec16c62aceff166be4da5d8b32ea7c42484b4a9f8a4011effdee49bb03f6ffe2479512b8cb473d9502e9a2c14"
   },
   {
     "id": "daedal-night-city",
@@ -108,8 +108,8 @@
     "lutPath": "assets/lut-packs/daedal-night-city.llut",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "658955ef5f9cebfa9466e05611d80965a184c4819f5237c42a9ed14151941eed",
-    "lutPackedSha256": "f3656ea2b3dd5f86daf4b9bc5b5b32c4869fd241d4dc38bda41872eb1379b3f0"
+    "lutTableSha512": "4e725314a3f1829116f00f6607219c9f518a7638eb9afb75da4d26bd6f8033031db241244a361ff45721a2776f5ed584e9c12c02b94d0efac4bac47572ddad4b",
+    "lutPackedSha512": "21b0f78163a0e8d004ffe2d780897a2068a993fe855db8bd3053e6bf33fd584344678b6deeb955095ed1dfa295e8f3f959eb4474c07aeb92aeb4fbf55daabc62"
   },
   {
     "id": "daedal-forest",
@@ -124,8 +124,8 @@
     "lutPath": "assets/lut-packs/daedal-forest.llut",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "41739d6988af5907cfcc7a599617705c4eca738feb99fadebe4e38b129666f29",
-    "lutPackedSha256": "b729f1ca49474be64de2d6cb565eadde894e025e3f1289561076efe7db88df34"
+    "lutTableSha512": "7f31897a1f493e558806d6b18faac8951f99c4d39b675d0baad7efe1f6504bbcb9b521a3a058719fa0bcc2b1f4cbe6cf73f8c92fbe58cc4185a381c78bcbbd6d",
+    "lutPackedSha512": "99296f6a78e50d0c69a07744c0ceac047fd59152e587adf1be2841984321642b0f544ff4add2fa160cdcd075226f2ce4fa9017a04727f6b6ae4bd87a453699a3"
   },
   {
     "id": "film-agfa-precisa-100",
@@ -143,8 +143,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "2afa2dc4af6f75eaa1a7300d4e8d964ef6d7d798fe655c776dfe429795f1cd8e",
-    "lutPackedSha256": "92d90d53ddc943ffc0a1b10091e3f35e514d07190e7ec895c295de996dd00b70"
+    "lutTableSha512": "922f7608be27cf89b1c86c0075a17159c43a6d563a6fa4737718e580d58a955187f33da79b284e25b643edd0efab1463d143fed6fdfbcdfd4a8d947f9952223d",
+    "lutPackedSha512": "d05069da5b330252d3c5a7a3a572859354c54fa3445171b72e35984811f9e1974aff007354c1ef348099e8328e489029b5be2231eb6ae757e65882b975976122"
   },
   {
     "id": "film-agfa-vista-200",
@@ -162,8 +162,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "2fd7fe4a4e644d025c82edb6023fe91ec16ca31720cfa967987750b98993d427",
-    "lutPackedSha256": "984be539546bfba2d22cf268bdb8b61d4e986d8c534d08572fdb30e9ff6dc76d"
+    "lutTableSha512": "621703f001d9020dd519ccf1c22445c20dd3b2a97d1531bb02b663d35bd9a4e9d63b8bcfdc2bf1bf79804b2218ad358f96042f3cf25a601e0ab302e2d522a156",
+    "lutPackedSha512": "e615c18029504ec3c717c9decccf03ebf22a8a0dcec9b66a4be571522ee48e27418e7edca1de89ed59c115cfc9d34cbbbf390e3eb33e161bea07863d9cb48b4c"
   },
   {
     "id": "film-fuji-astia-100f",
@@ -181,8 +181,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "8e175ea3401a40d33a7e4653ee4ed17f981f0b4b1e44e873bc319fe90598248c",
-    "lutPackedSha256": "7b97b3ca973a60aa855db93ab7f46d487335eceb92f433577ae1c0a580171835"
+    "lutTableSha512": "0bdfbeaee7812aa1c230c79d81883afdf277e763bc96edfe465be4476b00689ee835a35969c072980e951b384f51c168513b607bc47e6d573efb74af59dab546",
+    "lutPackedSha512": "bcb73f0e0f47780b802af7f0639cf6866e1a00a70694a156230db9591f6b6c9b2cfdff4c5f3e8711264ef8fb394c10600d411156dcc096bfaf4a290dc36f60e3"
   },
   {
     "id": "film-fuji-provia-100f",
@@ -200,8 +200,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "b255d557ec73f10eaeb4e33972328d9f2afaae1e893f20d6f6a9ce5a6b393c66",
-    "lutPackedSha256": "60cef5237c75d4f085c343d8aa567eb9c0e1fb6c6dd839eeb1ddf19e23060bcc"
+    "lutTableSha512": "8659202df8d44eb70494775be1e04bc784d05b6ca6d63e2f160bff741dd6445926392ee6e325f006271518bf57c4c76c3b2d670aa52d8d31895c816c94bc7661",
+    "lutPackedSha512": "2bbe83b56b1bf35469346feade339caa3db5afb61bb2c6efa32f05894db542f528cf4388406ea6ee07beae86f31dad5988894e500dc07ec9718448f7128f7cc1"
   },
   {
     "id": "film-fuji-provia-400x",
@@ -219,8 +219,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "b787cf9a9f1df9ed817c45ad968b3f8b4db7e22c58f543ec113143bb7b7d3e5f",
-    "lutPackedSha256": "467de8cc57d1b5bfdc1153a7f554bcb53ad2457af3a8912114e5950f1b70edc9"
+    "lutTableSha512": "033226e61633668b6c0620d6e703b2df4bee3687f7b40ffbf74360127202ef4d7d1b1d86b80b4b00e675ae52f1de313ad519c5b5c2dbc27d3d2676d1250c6b22",
+    "lutPackedSha512": "6b2cfb6489e40b2d290ae9ac07503de0a4046a9b70b485fc08d5ea07fc57018e776789c23aec9b1daf6af0739d03e726533f9d8ca5a06eae4533b3d4ac2aa89f"
   },
   {
     "id": "film-fuji-superia-200",
@@ -238,8 +238,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "3e6e8f576af036bf205429f8dd412b22c883f226fcc469ca96ef7715a665d1a5",
-    "lutPackedSha256": "041fcaa27178261c2350115768c8e92a0cf8def3c1b8569d78489abdf6f1c9ef"
+    "lutTableSha512": "b6e168abf1af2ef42f5f64b609150664661a5ddd38bdb8240197aecc122df6b71d232f3cc671866ee07280c8368a2fba62ac73dd2682227467582f3c09b3be2e",
+    "lutPackedSha512": "1f968cb4bf007013cb373e2008356add88a1aa5f821e023a8a64840483619dccd5985a9938d41c969a901deb6307397d1f376d171721134488d68c2657b639cc"
   },
   {
     "id": "film-fuji-superia-reala-100",
@@ -257,8 +257,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "24297765c0b0756757669d4536c87b344a90eccbb192022541a625ec189da14a",
-    "lutPackedSha256": "333da8f2700e06573faea8917647a352e244453e041c42334d0370fed2168b24"
+    "lutTableSha512": "a20a70ffa0fef0950c6da22484b1af9dc4299222cf5742d298586086d6c726ccea9def812e1bcc6ddeaf620ec8329e658a500595e9c24f880c251ec957850102",
+    "lutPackedSha512": "423f6aafc7f4e995311026222eac320dbfe04b09df2a0dbf9dcaa33031a48f79d10e087b03bf8bead0a7c1e5a0ac147693724ce5a2bedcf58bb5d75da171c5ec"
   },
   {
     "id": "film-fuji-velvia-50",
@@ -276,8 +276,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "0ada5ff12e37ec6359c3748811e0c1f756158928886caa49d24051c98c08448e",
-    "lutPackedSha256": "366ab53504e072404f5281af47130586538f879929f7238a521687ad0a757c16"
+    "lutTableSha512": "9b13916ecd13e245e4e297ac247f1ef12e3ab00b487155a083e9c99123e4a8229f5a2a312cdc0524679202f019e5c22f1dd3e76c200a1d976e0809e6c7ca8580",
+    "lutPackedSha512": "6890f792456363ec70b7540fce313259fb56d41c9c8a9cb123d000d8b6b2abdeb8729080d81f058596bb5701f88203c40ebf35345636f2d8426fafc70071d620"
   },
   {
     "id": "film-kodak-ektar-100",
@@ -295,8 +295,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "9a606690272cd7f5fb0bc6492ec32c39400aadec1de39306d5bde56c4eba2e79",
-    "lutPackedSha256": "7f63d1dc844d45d156421c40b87374ae3c9a4be27657733f5191bc964a07dda4"
+    "lutTableSha512": "938ebf3ac49ab4d746c2657dbeacde654304ce50f8f0c546e17beb4d6a8d39432fa526cabf248512972e2db6ec70fae44a346b466c4f1e2417bc31228329883c",
+    "lutPackedSha512": "cc123eddda2aadb6fab572dcbfa8abe43203a80fcef06f3bea74aa3539d4a8ff639a8887554bc63969293c1eac4a54eec40bac6b40e0a95b51ef5a13aac61b4e"
   },
   {
     "id": "film-kodak-ektachrome-100-vs",
@@ -314,8 +314,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "edfeb97ed4ea968a960cf31d0dd0ac063f988f82ca8d2320765d55b35790bd57",
-    "lutPackedSha256": "7c8fdf824c97d85d11d0f463790652809b4fea255cc45be24ad04143a28035f8"
+    "lutTableSha512": "98c76a897ae56777e589bc8fe424e7d8987cc141e65fe5efcba043b9789d9756825a988864619701db563c2f4e1943cadc0cfaf1bb9c7f812d8be3417ca7aa61",
+    "lutPackedSha512": "3b584613821ae2f8188608434fc5903bef79b7ea979c1bf885c21f8930cc3aa94da6fd3dd1c5114a57e3c05d86e3796cbe3c516db66a18fa64e4c8e0117ae97c"
   },
   {
     "id": "film-kodak-kodachrome-25",
@@ -333,8 +333,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "f7911e01ff7a8d0b92dc0a5a5ae3798c2e16d55c07523161b56c1a50d816386a",
-    "lutPackedSha256": "79cc7de94ac07438ec189bb11b324aed40f44a0c58e6615626d296ace393c64b"
+    "lutTableSha512": "c11512f42904f1f7cc05bd2c22ffe8b35e4fd6b91dbe6bde451ac82c4dc959069cc606d408bbd0be25b0d7fe3c5a7d3ba0b16d9307b8e71380c6b61e7ff2d5f3",
+    "lutPackedSha512": "60905cd7ee1bafb7a42f008f45170b25a0840eb6dd654cc0ee5869aae1fdd4ed85863c5470526cb24641e3b3a277e5ead44444e1f4944529ab2a8f8de13aaac6"
   },
   {
     "id": "film-kodak-kodachrome-64",
@@ -352,8 +352,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "729e595fe3a90b26789325324c079ca219678406e7627a19aee4e9c490f1c980",
-    "lutPackedSha256": "3e5261fdd828d38f66bf9db0784bd787fbdbecc0406ffc54f242e63c7f76f31d"
+    "lutTableSha512": "325c2279f4b4633dfd482a5c5b4343f921849302216de9e4d5e9d683b2e1410f7e9c4493bb4de8ec6b4ec3e4ab37f61ed8124df2967bb9258cfc0975d8ef0aa7",
+    "lutPackedSha512": "51fad07e6c49ea649fad481b1be0f2d06308b4adb49f4f89d338b9801aa2c0fe8370fd18f0929748e782a3c28a02abca92835bdd06dfd4aecefcd05f85c39f27"
   },
   {
     "id": "film-kodak-portra-160-nc",
@@ -371,8 +371,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "9bac5572feb0972ee848b730e2a450504e6a0be79eee3e3517931216bdcf27a7",
-    "lutPackedSha256": "cbeeb3ec657e13a29d5daa2751b108ceb2db84f00af526983ea44d7566e8b05c"
+    "lutTableSha512": "e2730bce5119b73440d155e20a387ee2b1a68a2542586bffff201403d8fa7b39747db18e6e03cd7b1d87995f12eccedb7b8c4e22299fb413a312c315b1e62571",
+    "lutPackedSha512": "92835a4693d6fc64af4369a4886c9eee9ac022d6882d87e10b59a3605897e00cfefcaf5be47dd62a05e887c87fa865c63e77f9ede7de893523707a075da1bd94"
   },
   {
     "id": "film-kodak-portra-400",
@@ -390,8 +390,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "c68e9b606adfc6e8825ed0122ef8d9ed155ceffee7b852a1c84a1c70dab6210c",
-    "lutPackedSha256": "4599d7af39508913b02c90fd41b2451da4248ddcb37dd43402c789ea8afea29f"
+    "lutTableSha512": "20a3552f7126cdb7415554a1a5cd49d45f6347c5026e5733258b70dd9fdd8abd836339846a83208ed00c802facd16e34d7e47ac244e49c633f54bd8d11dec59e",
+    "lutPackedSha512": "88932960ab94e66d967b0daa7b77e12727894990caa913f78dfc223f48707026e46d9e28277181ee35f7eccc2c0d17360f2144ccdbd9187a5b42d3de769f8fc4"
   },
   {
     "id": "film-kodak-portra-800",
@@ -409,8 +409,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "2b43b25a96163df7870181b3c4e4b7efbd405ad65a6a522d05bc089d58612138",
-    "lutPackedSha256": "aa39dac4ebe313e5e8cce30fe919f88c645b179614b26d34d54f1052a05ab814"
+    "lutTableSha512": "fab9622119beb0870cd752f217f8355888cd8340e1b85dfee16bab883ccfa762a57d6b9be75345ff31c32f2f477884e13938534938c4188a57cc4ee5b7eb2057",
+    "lutPackedSha512": "1ba5f5b11146142be6874c8c0d645a9ab659fc9a339aa1fd9c31d63b9d85e1fd1d278e663f2a8ecfe7c7adaa6bda67d0f6571b0dcb4ad16ee1a5ac74e472bcf1"
   },
   {
     "id": "film-kodak-elite-chrome-200",
@@ -428,8 +428,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "632e4673bbd69e1242463d2135cfec2ea1eeaeec7f539689e04684abeddb3eb2",
-    "lutPackedSha256": "003049ef7a567ad8f09f25267d79879084a6477366a185148cf319d72067c81b"
+    "lutTableSha512": "03a791e4e71058a910f978de2858bc3863429a8460a5675968e230f2015bf4262c3062ca4b913bb4e36ae84c9e19a8a699ed8a727a25d2ce7e20a9450b56c15a",
+    "lutPackedSha512": "aa4426f4a7d36903ede1aa1eec2ff78496354cebde70755c7b8d43b51caf7832e09098f1495f398a479700401418b26ccdbba4955f334125acd8567da009a36b"
   },
   {
     "id": "film-kodak-elite-color-400",
@@ -447,8 +447,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "dc98e03accfbe32071b7db24d98b13a2553980b778962e583e482200c42f5996",
-    "lutPackedSha256": "d644b47b1efea1c0c1b21a27f8f2e5e23630fddfbc1f52315effb442d6dabe3c"
+    "lutTableSha512": "9d480cfe1a0c116f92cc2764ea8c66c3bc4c4a3d1a2200eb0975ca2051ffb6b912d44701406686fca4eafd6befa97c734aaab725dc3d74aa59a2e05c1a0879bf",
+    "lutPackedSha512": "7d2b801c0ba373866f62d668baa38601d91d1015e9ea5a686abb47446035fe39b2c4beb67224f1bb3ea3f8febe0efe21a67e5c67546419e3a76592db620f2ef8"
   },
   {
     "id": "film-fuji-sensia-100",
@@ -466,8 +466,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "157ed3c2e2bce9b46f3efb8edf018d26ea79fc2107b120ee3212a9b7b306ea17",
-    "lutPackedSha256": "6987f86d0ea893a0d7bea6ed96fed33cfc2853ecde56c064b76f2b336a5f4f32"
+    "lutTableSha512": "cf379e0b3418462dc5c4025de007236416c473b57f7b8f160b6fdeec9465da271907cbc50abdf7e1e36cc250d3f997fe701e47d5f8a2501d3e3551f16211b2a6",
+    "lutPackedSha512": "9d44ae680858938a2bb36f4a4d5001bb99cecedeed063dbd2e0e00009dd2218de11b5bc5d1fd1982e1f5386984a07c9f5ab91837e10b96eba916b48e0a0790a3"
   },
   {
     "id": "film-agfa-apx-100",
@@ -485,8 +485,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "ca9880b2aaa007949d086f65b7fb5d366895c077cf2966ed6329addb286c68d5",
-    "lutPackedSha256": "ee5b747e7c4eb426309a7de2678ea07afa0d904542ff5e0c3ef72bc44db63c94"
+    "lutTableSha512": "2f5074a015a5e86d67775de9b8cfdad7105bdd5f2f2a2fdac82d8a97ddc3fdbcf6f400df555252f856e0ecd449649ec8bd88372d291137fe61e44b122c381774",
+    "lutPackedSha512": "258da10297fc1478a4509f83174915da77321c2660986233f9f9502f0adcb7253c590671ab98ef7aebdbb2a22e1bdafee147a73ef398dd1e79670f3f5c74d103"
   },
   {
     "id": "film-fuji-neopan-acros-100",
@@ -504,8 +504,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "4c44ae4c71afbc9757df6483cf1cafcdffe5dbf6f41b1ae71339f3b4cb9405af",
-    "lutPackedSha256": "3945f77c5c206e8a1f0e84f89aca2af81f4a4b097bc1868d65e8e807548333ac"
+    "lutTableSha512": "f6e290c856b584564aa94d1e394bb8998f83967af109344d9b9e54e9ec1d78a660b5a4e8598b4cc4edeb7e28d067d49d91131e55d18c9456ca09ae94f7531f78",
+    "lutPackedSha512": "873105ee8b1cf09ebc672cafd516d6cd868af47138be8afed9c04f2b38baea69d3bbc2c44cc9aa532c77589b5922cf7da1ae942250d69debbac79e342171521a"
   },
   {
     "id": "film-ilford-delta-100",
@@ -523,8 +523,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "ef16fc407378afff814d8888725137c9affdf4c922fd53f41332a0fa0427eb04",
-    "lutPackedSha256": "67597bc3050e0ba4424098a12d43d5120021d02e1b56d44c88beed4f0852262b"
+    "lutTableSha512": "54ccbcf82d3fc3093c4d15ad3813f499bde97584391d9244fc363046d8e0d2fd2d8b53c757618bf20902b4a0717593dbd20025c2426825ad51ba22cc283f706b",
+    "lutPackedSha512": "460bb1adb08d3a8003d349a3efe75c18aad7a93d16aeba6404129ce2da6a956801ea8833bb13a58689aa0651d9a51e3fd2485425fff7e5072e88366bed900bd6"
   },
   {
     "id": "film-ilford-hp5-plus-400",
@@ -542,8 +542,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "6afe1361a13234e01a3c7127451306b6681201544b9a21e8a6f4f92df170d810",
-    "lutPackedSha256": "343277c43cb8ae1533db44cffba677d51afc4bfe7922552baa2cc0346c1eba5b"
+    "lutTableSha512": "9945692c956feb4996d555252a114d9be13c4b4df4f09cc76f4824775ca5c83f6acb1564d0b0e5864fc0925c52027c76988b91316805bf650c2b204d3b225d65",
+    "lutPackedSha512": "b250e3f422385ff0672b490b0c5515b5faa3e5a5624507a6f0db7f637058ec8e17a4982f65b4dc1c40df0bab2b5458ae9e5794bd9397960d72803c6b6600a8a3"
   },
   {
     "id": "film-kodak-t-max-100",
@@ -561,8 +561,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "c92d06de4c5449f5b1416e89dc4bed836a51dd4f13b4ea726eb7b9b762cfc161",
-    "lutPackedSha256": "15a819542e714c76dcaf760d9fbf20b27732eda668d76697d9217120817ee15f"
+    "lutTableSha512": "13e9b2c1e673d1e075881173e49de20de145b1d7ab10d38d907ea6baebc5f8e1e3956f2279b425c9b9a5b3967846fa988feee88e64f19649417e767baf111414",
+    "lutPackedSha512": "b9a39f8346b3039a571fdca58092dd7bd93ada3dccf5a87582d7c62e231b1b16196559d6c3fcd901aac306944cbedfd04f1c57fd50d09a770bd782e9f25132b9"
   },
   {
     "id": "film-kodak-t-max-400",
@@ -580,8 +580,8 @@
     "sourceCommit": "3b3180f82d4dcea1e6e8c5648473539a910d7f49",
     "license": "CC-BY-SA-4.0",
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "3a42e6aaeb7d115f4fadb75e781de49ea728200c0b1a633d3acefbd9411cd656",
-    "lutPackedSha256": "10dabaaa369651c285550005056c6c527bb970b88bc08176a12020be66e249ba"
+    "lutTableSha512": "8c6609a0e95d2e2f660b61a453663cf57d9fbe57ffea69bc42d5219751de8fb106b81976f8c760a0130faf84bff07a460ecfc1fbbf7593a25fb96f15bb6cf7a3",
+    "lutPackedSha512": "48eafb644fb8853f17e11486b956d85b568963fd2a815a521eb7b46d9e9e5076bf0b6e55e0918154601b24157606335cb71928256dcdea30e529434dd0e85ae1"
   },
   {
     "id": "openluts-open-exposure-control-technical",
@@ -596,11 +596,11 @@
     "lutPath": "assets/lut-packs/openluts-open-exposure-control-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Exposure-Control-(Technical).cube",
-    "sourceSha256": "aeea20adaec6abdb8baae8fb3bfefd185bfc3a054a00bbb0d03de292fd426d6b",
+    "sourceSha512": "1380f7ad0e82311fb5d8746deb5e7134b0e0b4198f2462e8b6598ad02507c9d22312390668ef4ade18302276ea994ed9061550e5f8306c541b97e4b6bb737ca5",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "9a41594e8de65b32d786c3b17d3a87305bdbdff697846d8a0b63aee8bd5500e2",
-    "lutPackedSha256": "810125c870ed3df091fc83a67fd62371306000dcf4580d6d9a341dc71ce23244"
+    "lutTableSha512": "e48093875364e5a51316233dfbfc25a453ddb814e7429e22c5a1871213841afa3b377558a4f8ec75d14584d80420eeab628046e57737a968c81f769891a2190f",
+    "lutPackedSha512": "09deeec0b1f971d0e584e2fd9bfa040ebcd85dae412871f1bac971de1e6b4be421aece5e2f4c030916cc9391451d5e408a24efc047454770bf35746137dbdacc"
   },
   {
     "id": "openluts-open-linear-to-rec709-transformer-technical",
@@ -615,11 +615,11 @@
     "lutPath": "assets/lut-packs/openluts-open-linear-to-rec709-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open_Linear_to_Rec709_Transformer_(Technical).cube",
-    "sourceSha256": "7e09f6a566ef199be55963697c6ea67e8b05f180a16b489f4ab1aeefae259765",
+    "sourceSha512": "7063a334cbfff57755f1a5ae967c932586904bbc07d96457d86944ace0b0ca84fe8586102448348c71dbb35a65801d9fd50a2fc28b6aad5b8009d86638e4c9d4",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "677579c3545b1855f8259f3dedfa4ae2754a99dea01548acf1e675a9aa6bd9c9",
-    "lutPackedSha256": "cb73d4735f5abfb842b38403c7c852a7cba2096f66e87988556fd3ced6da2354"
+    "lutTableSha512": "8faac5945c16d707be9dd0bc482b4f8534551a30f10a36b38ca026ddfdce3ef9e52a15ceb51040565149f400c51f41a5c293a314d3cbd16976c3e9071af0f73c",
+    "lutPackedSha512": "5e6cd0d8c06bc997511f1742109360185ddc0c34527678764f4237aa7c224dc0d7bd80867216866012716a147570b38ea7f1be32ef591c23a61791a568393172"
   },
   {
     "id": "openluts-open-linear-to-slog3-transformer-technical",
@@ -634,11 +634,11 @@
     "lutPath": "assets/lut-packs/openluts-open-linear-to-slog3-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Linear-to-SLOG3-Transformer%20(Technical).cube",
-    "sourceSha256": "303b5e00245d3682d795dcf33b70588f359542b11a9715467135b1afb6aae2cf",
+    "sourceSha512": "ae293db794e72f5ad650554a71f5c6d20d8e7cd4fc1fffdc6028143a8a41a2dfad410d474d464e41e1bb7dd4b4e20d86829c0b871b199e37d341b1212aff46a7",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "cce80851575b22f043d9b8068c6a79bfe46d753d0cd971c90e7c700badfdfeda",
-    "lutPackedSha256": "db6c81c1f60bc44496020228d544cbcf64e0d9bf7c7e6149e11f76f621e095b5"
+    "lutTableSha512": "62fd4a78067ee5507c5be7ddf7ad75857b568d4ac464a06e0dced9e902707a45ea1b271af1d74b01a478544c802ba28593baa730469e287c295d665f24202cd4",
+    "lutPackedSha512": "49dd3b581b07e3be3e1b858a4640167a7b627a5e14ad0e19c7128093f375359aec0562ab06ecece07c68a8e79f7a50ef7d4c0d1876e3cd4b7d71db835f4329f7"
   },
   {
     "id": "openluts-open-opencameralog-to-rec709-transformer-technical",
@@ -653,11 +653,11 @@
     "lutPath": "assets/lut-packs/openluts-open-opencameralog-to-rec709-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-OpenCameraLOG-to-Rec709-transformer-(Technical).cube",
-    "sourceSha256": "82f2cd7dc8712e69743e91ea69505c553c4e7dc611f44fffbfcf1920f510f18b",
+    "sourceSha512": "6a3e4a1e26970dd17b3697bc7e0fd0d7960f0d41bdf014f7fea66d26a617f0253fe6ffb139710112336c5bf182f8a506c105468337e98a95a3e371cbc39b7fdb",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "bda52774a9d39f210fd99541dd126a999c4c774f0fab4100e292fa2c46ea9686",
-    "lutPackedSha256": "f60d553dbdd9950f0ecd8512347cdd305af8764ba36f9824fb5bc5c0f7793622"
+    "lutTableSha512": "9e26018af445b0ad34daaa984c68311134e409aa99e2db56099229b2d44dd7065c68df7f3d7460680aa2dfd65f95210bdbdcdc480464b05061236c4707df6524",
+    "lutPackedSha512": "762b29ef00cb96ed28e73f43b29bbf836c6f747983b43e48684de2e3c50f65050b0cf009395c3b774356f1cb840b208fab5824cb1a969f94ba6741d94e029fe2"
   },
   {
     "id": "openluts-open-openlog-to-rec709-transformer-technical",
@@ -672,11 +672,11 @@
     "lutPath": "assets/lut-packs/openluts-open-openlog-to-rec709-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-OpenLog-to-Rec709-transformer-(Technical).cube",
-    "sourceSha256": "6d9d193355cddaed09b0de8864c76c5c20c4d49f30e43c54f8fe96263262ec8d",
+    "sourceSha512": "8e4eca03333dac81e7fe5df39875809d15042d0b7e48170fe1397bc827a48bac90bc44d4daccba45ae33c9e60e7606f0d68f4ef3865f08219babd3ee1b9487c2",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "df38d8f85237bec8b3b9b31be9238b212b2be3cf29cf464309eac83ad125686b",
-    "lutPackedSha256": "5f7ea8ebe6777671e488d7ee409620fc2c1719a6973f0732894569b16c7eb6c0"
+    "lutTableSha512": "c57682b4536a5c4e412eda8e88c36730b0315334f7e46819fca70c4b7deb2ea9cf7e55aaee86aca8675223eb5c9a49083be019e10bfa2910ef1577c1e38d4b90",
+    "lutPackedSha512": "60f34ba684aa003dd32e845bb8c8ac8347127b617351f68439afa02456ca37459f18ef4c2ea36caf1c8b08614ff2f8b022418f464cd52feafc7412f2a45910b3"
   },
   {
     "id": "openluts-open-rec709-to-linear-transformer-technical",
@@ -691,11 +691,11 @@
     "lutPath": "assets/lut-packs/openluts-open-rec709-to-linear-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open_Rec709_to_Linear_Transformer_(Technical).cube",
-    "sourceSha256": "baf344e6c34fe6fbd893b473adc94c4aa713a9ed3cc6bfeb1691fb03afdd4b76",
+    "sourceSha512": "660d6d8f14c208bba7d30a276baea47c536b70cbbf1ff1a036a321b3f7ecde97b4a429b8232e7b95eb09650ab092c920d43a22b4977c044bccfe3fb829c70217",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "26af9ad4200d1116314f21418072c64cb8debef55e037aa6a5736934ab868751",
-    "lutPackedSha256": "a703c5785cac22ffe9beb7b8fd1575b2045b7e15a94b945da2edaaa941d41009"
+    "lutTableSha512": "e1b8fc56fd1819f456275f95fb9fd08fc5950b0e7cf3b5d5f6115069df99c6163713f79ee8b0cef0480b55c5072d03f0abf679c2a063782d2afc12a5d8425969",
+    "lutPackedSha512": "4b93e2025bdd0fb366b4cd36ecda0460a7b0072afa3978a7d70fca407daa5fff62e06d4092a9ac2996b9accd4b5bdf942a2a89efd5fb2b23cd9cc6b34fe177f9"
   },
   {
     "id": "openluts-open-rec709-to-openlog-transformer-technical",
@@ -710,11 +710,11 @@
     "lutPath": "assets/lut-packs/openluts-open-rec709-to-openlog-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Rec709-to-OpenLog-transformer-(Technical).cube",
-    "sourceSha256": "cf5e62567eec0bd4f479659ccca8b8fe9e55b024c3922459def9558b64e9e5df",
+    "sourceSha512": "7456449fde6cfb9441062f93c1e24094a8bcf29a917e54f4f888bbafddfaf7d0f066f53701aca53388ccb590f7ed9fbf43c4173efa641f2d8cec3f934ea0ac91",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "bed3d4d5d13b586c47b45eaec29f9e4ca0ebf150b210d16b0f51b2585cd7b19d",
-    "lutPackedSha256": "5ddb1d31feb35f01469fc332f33e43883dd259a57d6af1db92090ba90f632936"
+    "lutTableSha512": "04749f656d974bc8222511cec3d9d05d05c0cee2a5d3dc6d7797d9839231362a84371a717fe8b9868338b4327f3d7298df2c5550b4065b1b4eba906445634312",
+    "lutPackedSha512": "cdd7d7c696ed9ea5551900e338438772f064a26315c91ed9c55b4ae46c618d588c82d74877449826a2205eb9bdc1b2d78f38d10a2d1efd45bd20eb203033a509"
   },
   {
     "id": "openluts-open-rec709-to-srgb-transformer-technical",
@@ -729,11 +729,11 @@
     "lutPath": "assets/lut-packs/openluts-open-rec709-to-srgb-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Rec709-to-sRGB-transformer-(Technical).cube",
-    "sourceSha256": "aab97d4920bc8fe111e72670eca6ff17258ee7572214abd356eb4b5a1441fbc4",
+    "sourceSha512": "fbb411fb9c01b715c6dca5a20463ccdf7eb59bda827430296f0630fe659840376d513e42204f664618d3b1b33049633f5ecabd54e80d01eaaff704ab3128b126",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "60e03eea62f5081fc9d70e447e1a0b3177a1040e0a10e3bd19f2a6d13bf44dcf",
-    "lutPackedSha256": "4931c9421dd1a06c64dc44830d256632fc8ff5cc3752c997fa8ac29d836fee5e"
+    "lutTableSha512": "c4f0dcc91db818a4f40e18e77a5a2018281056f20a191d1ab4db4df9982cdeb5112a0ccf3d0a00d1ed301cc3159b97e30f4d415f1dbfd31d51c0c41a64e50221",
+    "lutPackedSha512": "48a673cf7fa142116999c73cf43ef7bcd7804ec12d902ec3f511d3ed8fba5f3bd9f03ced1f35aa15da436936e8546c73182a7a651afba1b30d08df7787fd794c"
   },
   {
     "id": "openluts-open-slog-to-rec709-technical",
@@ -748,11 +748,11 @@
     "lutPath": "assets/lut-packs/openluts-open-slog-to-rec709-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-SLOG-to-Rec709-(Technical).cube",
-    "sourceSha256": "15b5079823c0aad904df9758615ac9e60143c623448f083bd1d18be991b113c9",
+    "sourceSha512": "645710c1f988ae82107f943f6cb516352fa74f6eb6ed6de396d3db2365a141e2e683f59ee0b5d7f73505caa35a3e430a51635789465b1eb4d4cf727b65bffcee",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "5fdf2bf4f23083942c0aa6870cc7fca3e9e2d482e7662a27a5da4636a0e87e56",
-    "lutPackedSha256": "17b4519b5814610ca781af980ea2851aba0d09e3908d2157ed4d50582ee6c5e6"
+    "lutTableSha512": "d1a258ce71f537a57e8eb1800a2e908c1c612436970b29367ecd09fa70c6639ced342f80e43c03ba0dd29e2fdfc4fe2746f5081649a8f4df56ea3da399eeeb23",
+    "lutPackedSha512": "16f9185b2fc45e936db6e4ed9e7c6d248a044ade24ffe0b63174a6d11406aec328b22359767f6220ec1b65a907c13d156b64151201602fa47fa78f5b2d371ef6"
   },
   {
     "id": "openluts-open-slog3-to-rec709-transformer-technical",
@@ -767,11 +767,11 @@
     "lutPath": "assets/lut-packs/openluts-open-slog3-to-rec709-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-SLOG3-to-Rec709-Transformer%20(Technical).cube",
-    "sourceSha256": "87ba9a21cdea1b9b9a6c341135e65b41e91485069d23f4a71548fb56cf7e8f5c",
+    "sourceSha512": "215e53bd33181e97b7ed6d39adbc71c3da195770a7a830e8c3b594efb711a4f728351acf542220e7772ae55df4b112d7e869d89628a80a343c453133138a3492",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "49da02f50ac1458a7d6a3da5b7c96ead38509952c4413dd4e94cc901791a1bc1",
-    "lutPackedSha256": "9281f15b271a841932c4e7bc8b4d68c9b59c2c17145b3d8ec238afec6e4ac5ff"
+    "lutTableSha512": "daab613c5e5ddeffc8df99dd198849683f2435371f942bea083dd44fbb1439b24a2753690a4f643f9fda3b2a03240e943d2ca30d243484ed84dcd644ffa3a1b6",
+    "lutPackedSha512": "24f84ee67ecaf29017594f7b826ee80cd27ed82f0c87f594b83ebca89a9a9c50edb1cba09735e411dbceca6f905b20381d734febbd7d639786da99886044a689"
   },
   {
     "id": "openluts-open-soft-light-technical",
@@ -786,11 +786,11 @@
     "lutPath": "assets/lut-packs/openluts-open-soft-light-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Soft-Light-(Technical).cube",
-    "sourceSha256": "1685ae54bece8c5f64d9834bd9116d2db1601814475ee1d1c912626b205d9c38",
+    "sourceSha512": "c1b76f7938dd498d56ce78053272c62562535d3b04c64d333e2ef64eebfd6cd6f0bca2fcc767d71c29e47c8947943077c4fa10a4a552f5b7d7a821b5fedeefbb",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "7c019497d8a636eb2fbdba903bffcf4ca75667573dd1f6750271cf54bca46496",
-    "lutPackedSha256": "c0ee6972427a1cb9aa9b3f9c2ed81eb2f1d4f6463c0118ab671b16febbd3a66c"
+    "lutTableSha512": "751b0e2e4c7aa383cb1b349a195180317d41f1985aaa08bb4aa3bc5b3a31c444c2ab3c7efa5509c980f029b593dcfa867d5880ed62c45d8931b8cfb139feb12b",
+    "lutPackedSha512": "8fdac2909f74543acddcf849d4f0d4ce487458771b942f80100572e28ceebe0f58e5bb566471b92843d7e792f5c23a28304bc36cc2dde7016d892d58f33f7df4"
   },
   {
     "id": "openluts-open-srgb-to-rec709-transformer-technical",
@@ -805,11 +805,11 @@
     "lutPath": "assets/lut-packs/openluts-open-srgb-to-rec709-transformer-technical.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-sRGB-to-Rec709-transformer-(Technical).cube",
-    "sourceSha256": "1c67df6eeb5b55d1eaff2357754249d40918f5f020b39a08a880a37cdd6d8f1f",
+    "sourceSha512": "5ca158e69114d2ccfb2f62f53e6f90917b454f2445972dac81e4e7cfba3ba7ebed3aafe9b3ccb0921d685acd4a27be57dafcb3642dbdaca513cec0531b0fba17",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "75d1cf239b368e2215c837eac09097a4ec6829374b545386dea81fa96eedb401",
-    "lutPackedSha256": "8673c3aa319056f66b574ebe164df88ba655bbfb1eed9c3067b24224f65a9f58"
+    "lutTableSha512": "91c16d39a0b23bcd56f130a1566b518aa8fd27ca2e8536acf9e3bc50901785af602a4facceceaec344d67abfc9b50051ddb05afc774b63557f44908a9f76d32c",
+    "lutPackedSha512": "8f2a30a5854186959956820e925d326ff899a7f4febaa1bd4833f7c8b5318b2151d6921b86e3554e8ff67f0161a868ab5b8d9a15423460d2860ad2c99d603581"
   },
   {
     "id": "openluts-open-teal-orange-creative",
@@ -824,11 +824,11 @@
     "lutPath": "assets/lut-packs/openluts-open-teal-orange-creative.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Teal-%26-Orange-(Creative).cube",
-    "sourceSha256": "6484d0c34817766ba7ec443396712a12225d70f9c806f4dc366953bb6abfe3bc",
+    "sourceSha512": "305dea9e3e88009cf6f4b4df618adc5f6d37bd92c66f45c14eb4d1d2cb503658731feb0d5946f1bbe38dee669f7843d3b9e3212a9b3d1f9174ce6c103f9cf5af",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "e9cbe0fc6f7adbc42798ffb729e52abe8726a32bf73dce1b935d2b2b14638d88",
-    "lutPackedSha256": "f923fee5bbbebf35fb507cf80c3a56558192a038e6ef5be966dadd180d32bcdd"
+    "lutTableSha512": "1f0ccaa180b28368982e3056bf0333c971fb600ce62437b9db6d12be9e25435a52cb62bda9f53bded260ef137fd47938fa254eef8d3c2d3eed63ac583f5725b3",
+    "lutPackedSha512": "c9d0313003276924fd3cd6208016e0e5cab8572bde978f51237e9de6b78f27a3ce3d91b775c9c3936c0f2f107fa8edca9210627851269ac191d9a7d474a2597a"
   },
   {
     "id": "openluts-open-teal-orange-depreciated",
@@ -843,11 +843,11 @@
     "lutPath": "assets/lut-packs/openluts-open-teal-orange-depreciated.llut",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open%20Teal%20%26%20Orange%20(Depreciated).cube",
-    "sourceSha256": "966d64c84b9b22a8b33f92a1be8bb6ff1db87865425a28bb307f6bb245c3a1e9",
+    "sourceSha512": "955e8589cdd6379a596bd8f8739a09451e7113d95ab7651ee554c98b6c67a94e4565ee410348b4d1c531f62e4cba8fd729475b7c871deb903a5953450280a3bf",
     "lutSize": 64,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "eb8c5c29691e2436f7a9cbf4fba2ae3ad0adb54b1adafa50720aa08ed6776586",
-    "lutPackedSha256": "b86054bdf087fdd2a329ebaabfd55566f7294b2b4113b12cb7c8b6e4737499e0"
+    "lutTableSha512": "f77909224d3061f881cfe5e3f772cb324d60704e0db24329466b83722a4d9ed9f7190862ebb857e2c09fcf8486d9b8509cceee4451a520443d671092a763a7fc",
+    "lutPackedSha512": "b2c619a25ed62799b68a3e4d32292da3884bca833b90dd450db574949cc6f3b53844eb786e36b3a28f9461e593faab3ca2fda681e53a5f66e9fa571afc8731bf"
   },
   {
     "id": "slay-slay-01-amber",
@@ -862,11 +862,11 @@
     "lutPath": "assets/lut-packs/slay-slay-01-amber.llut",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-01-amber.cube",
-    "sourceSha256": "5912a5761bb9663901ae1a311add997055390e94972f77fe32407d88dca20b08",
+    "sourceSha512": "27ec4c28fe224f56feb51ad38a8b6d67c52bce5ed00ca373823f25a1796a8a21925bddff71f6b14cace1955aab0154d350c07beb5acebf8c2ed1f4823d337c53",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "3d99e09c3115569b102cc76aa24e2a44b57a9de6fcd3346acd00cf60e9ff9e08",
-    "lutPackedSha256": "6cc17d126d836cc0e565ae45256c632524a4b7aab2fed6bd80f65db155d953ef"
+    "lutTableSha512": "e87587cbb4289c9e85271ba844eda272a005b83a130e0b4800fde050bb0482909857b8d5a819fdab183087c15c033337505115431ffa241dcd3dc1ac05a81bcb",
+    "lutPackedSha512": "48ee321c2f43b59d7659916c42a4f061579a730146bb40c09d9ac6af0fcd9ed2f36208c20b3ad8f68d6493c587bb88893e854d226d9bc00b6f34540775d47163"
   },
   {
     "id": "slay-slay-02-fade",
@@ -881,11 +881,11 @@
     "lutPath": "assets/lut-packs/slay-slay-02-fade.llut",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-02-fade.cube",
-    "sourceSha256": "0fc029d88a11c13abad35729c4a665ccd4bccfe8fb841d89874ab6c74651dc96",
+    "sourceSha512": "b924ed1d044c79999cf9f01e080a6a798ff72d3f9a328f8f45fb225773097d4d97e94d17563419d01269ffebb9e736533d45fb427aa8829bf40ec10c6dc91a5c",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "bfdcc419ad7a6640e91998e5cfc83befcbbb2eece7ebe5e30d949f15025c60c1",
-    "lutPackedSha256": "a533f24606e4e77a428d4e61ff31398ed6f8b4106d0426c782fcc076989e03fd"
+    "lutTableSha512": "75bc5f7365646c912866cbd84fec600e57c25c4854facd0c471b9d2d419dd6478e7dde315eb66cdbaac72bf85a796081d15a82f6d869b667de0393826b5d7ac3",
+    "lutPackedSha512": "1bedd2d00ecbb34f6197899c0be7aa1a4b8bc5b4eb87e5bab216d7abb53dc6a0083cc9c47256e9169366d761ee8791478e609ffeac57e758ddccdbba83351f2c"
   },
   {
     "id": "slay-slay-03-neon",
@@ -900,11 +900,11 @@
     "lutPath": "assets/lut-packs/slay-slay-03-neon.llut",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-03-neon.cube",
-    "sourceSha256": "07ac89f666c74e638d79fb28f4de5a5e18ae47bfc9ba04bb5c50e005555e7141",
+    "sourceSha512": "be4eb976d751d0c4043d2de7a9a1efbe1a1e0f71fc84285827316a871eb310fc77f330660e9afaf5c63998d03599d80493942af968802d53adce4c8b7dfa1ea6",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "3120d22d9ce9b9f17b5d121824d750a52f5be5f925c7429a129be6651ebfc96d",
-    "lutPackedSha256": "ed53ff2756b5ad0e72a06a000d42fefe014a3b57b68356e18fee887293e9035f"
+    "lutTableSha512": "808e48430cee9c3b9cea193bf2040e8fb74d61d51f663579f7d450b93718d189edcca037469d6773326158eae4e3c4b684d40316a8eac88a86f123f3bfb46249",
+    "lutPackedSha512": "887b2ab9d0191b6fcce59b2792d56e39aa56f2cfb78909a5ef4b442aec2ad7eafe7d60e200304fa74fba6628433db8730a252f429d45e2b600767ea83d87ec5d"
   },
   {
     "id": "slay-slay-04-film",
@@ -919,11 +919,11 @@
     "lutPath": "assets/lut-packs/slay-slay-04-film.llut",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-04-film.cube",
-    "sourceSha256": "d846f24a0ce3affbeaa5f3969b0dde5b54018a9aedf7e46614bf963fffbf4738",
+    "sourceSha512": "2958f09039f88cf01e0eb290c97dafeb6880318d6a4028e1631bec1856730b82e6332361dad0019582aeef66bf31a0774025a834f91309cfe398fe647a46da47",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "891675ddb17a73c420707085752ba6c7c35153a1c3fdf4be23f3e5cb2f26a6e3",
-    "lutPackedSha256": "f38fdce18e0c1911560647b43c90e7d27afd7cca021ed487750f304c1b0ad992"
+    "lutTableSha512": "65174e346f31047242073031add240c46b6965eed44371dcf11da1e8d3841c3905bfbc89106f4fdba35de532a47b5631a4a133c84ba7827e3961943c928e7a68",
+    "lutPackedSha512": "66aa89099260d1c1782b11ee1426a7b163fe80b6ffddf17d44a667626e71e7d17f6cd66b42822d9cc7c6871059962bbcfdcd424fd38738b1be6519363923a587"
   },
   {
     "id": "slay-slay-05-portrait",
@@ -938,10 +938,10 @@
     "lutPath": "assets/lut-packs/slay-slay-05-portrait.llut",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-05-portrait.cube",
-    "sourceSha256": "432898146d41e061db1d36d37f89130d1394fb9f4eb13e80630e18e10d2cc895",
+    "sourceSha512": "7db112573919f2540618f2316c017b3672b3edc028e08837974d0d82ba78f04570111e516ba5fc1241fe6786f514d95605f28521ef1c724e1cb904d67e511620",
     "lutSize": 33,
     "lutEncoding": "llut-v1",
-    "lutTableSha256": "0558a73912e6acf571d6f3bf67147b6deb747d86e2dfe380f655c134720c7668",
-    "lutPackedSha256": "a394e9e7e35d4b342ee467dbd6e9d8bf360db894f135908f6d71d9661c04f8c5"
+    "lutTableSha512": "54e7435db29eaf624db9163e5afbcbd4ed75662329f1d701472d30843e3686def107943e4fb31980318e009418dd3eb53ba8106b063261c0f039c89b370d8473",
+    "lutPackedSha512": "45b6059f281d55a91395f8021ec1e299e1f28d26f567a58bd3a304f2ac2373e524ec5ecb7758b16d6db11a0a5b5d6734147218b6bcbbea3a5cc0e897c2859f18"
   }
 ]

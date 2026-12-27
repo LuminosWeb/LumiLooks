@@ -30,7 +30,7 @@ export async function packAllLUTs() {
       } else throw Error('Format source LUT non pris en charge : ' + entry.lutPath);
       const packed = await packLUT(lut, (data) => gzipSync(data, { level: 9 })), file = entry.id + '.llut';
       await fs.writeFile(inside(output, path.join(output, file)), packed);
-      entries.push({ ...entry, lutPath: 'assets/lut-packs/' + file, lutSize: lut.size, lutEncoding: 'llut-v1', lutTableSha256: createHash('sha256').update(tableBytes(lut)).digest('hex'), lutPackedSha256: createHash('sha256').update(packed).digest('hex') });
+      entries.push({ ...entry, lutPath: 'assets/lut-packs/' + file, lutSize: lut.size, lutEncoding: 'llut-v1', lutTableSha512: createHash('sha512').update(tableBytes(lut)).digest('hex'), lutPackedSha512: createHash('sha512').update(packed).digest('hex') });
       sourceBytes += bytes.length; packedBytes += packed.length;
     }
   }

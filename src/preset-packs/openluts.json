@@ -12,7 +12,7 @@
     "lutPath": "assets/luts/openluts/Open-Exposure-Control-(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Exposure-Control-(Technical).cube",
-    "sourceSha256": "aeea20adaec6abdb8baae8fb3bfefd185bfc3a054a00bbb0d03de292fd426d6b"
+    "sourceSha512": "1380f7ad0e82311fb5d8746deb5e7134b0e0b4198f2462e8b6598ad02507c9d22312390668ef4ade18302276ea994ed9061550e5f8306c541b97e4b6bb737ca5"
   },
   {
     "id": "openluts-open-linear-to-rec709-transformer-technical",
@@ -27,7 +27,7 @@
     "lutPath": "assets/luts/openluts/Open_Linear_to_Rec709_Transformer_(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open_Linear_to_Rec709_Transformer_(Technical).cube",
-    "sourceSha256": "7e09f6a566ef199be55963697c6ea67e8b05f180a16b489f4ab1aeefae259765"
+    "sourceSha512": "7063a334cbfff57755f1a5ae967c932586904bbc07d96457d86944ace0b0ca84fe8586102448348c71dbb35a65801d9fd50a2fc28b6aad5b8009d86638e4c9d4"
   },
   {
     "id": "openluts-open-linear-to-slog3-transformer-technical",
@@ -42,7 +42,7 @@
     "lutPath": "assets/luts/openluts/Open-Linear-to-SLOG3-Transformer (Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Linear-to-SLOG3-Transformer%20(Technical).cube",
-    "sourceSha256": "303b5e00245d3682d795dcf33b70588f359542b11a9715467135b1afb6aae2cf"
+    "sourceSha512": "ae293db794e72f5ad650554a71f5c6d20d8e7cd4fc1fffdc6028143a8a41a2dfad410d474d464e41e1bb7dd4b4e20d86829c0b871b199e37d341b1212aff46a7"
   },
   {
     "id": "openluts-open-opencameralog-to-rec709-transformer-technical",
@@ -57,7 +57,7 @@
     "lutPath": "assets/luts/openluts/Open-OpenCameraLOG-to-Rec709-transformer-(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-OpenCameraLOG-to-Rec709-transformer-(Technical).cube",
-    "sourceSha256": "82f2cd7dc8712e69743e91ea69505c553c4e7dc611f44fffbfcf1920f510f18b"
+    "sourceSha512": "6a3e4a1e26970dd17b3697bc7e0fd0d7960f0d41bdf014f7fea66d26a617f0253fe6ffb139710112336c5bf182f8a506c105468337e98a95a3e371cbc39b7fdb"
   },
   {
     "id": "openluts-open-openlog-to-rec709-transformer-technical",
@@ -72,7 +72,7 @@
     "lutPath": "assets/luts/openluts/Open-OpenLog-to-Rec709-transformer-(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-OpenLog-to-Rec709-transformer-(Technical).cube",
-    "sourceSha256": "6d9d193355cddaed09b0de8864c76c5c20c4d49f30e43c54f8fe96263262ec8d"
+    "sourceSha512": "8e4eca03333dac81e7fe5df39875809d15042d0b7e48170fe1397bc827a48bac90bc44d4daccba45ae33c9e60e7606f0d68f4ef3865f08219babd3ee1b9487c2"
   },
   {
     "id": "openluts-open-rec709-to-linear-transformer-technical",
@@ -87,7 +87,7 @@
     "lutPath": "assets/luts/openluts/Open_Rec709_to_Linear_Transformer_(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open_Rec709_to_Linear_Transformer_(Technical).cube",
-    "sourceSha256": "baf344e6c34fe6fbd893b473adc94c4aa713a9ed3cc6bfeb1691fb03afdd4b76"
+    "sourceSha512": "660d6d8f14c208bba7d30a276baea47c536b70cbbf1ff1a036a321b3f7ecde97b4a429b8232e7b95eb09650ab092c920d43a22b4977c044bccfe3fb829c70217"
   },
   {
     "id": "openluts-open-rec709-to-openlog-transformer-technical",
@@ -102,7 +102,7 @@
     "lutPath": "assets/luts/openluts/Open-Rec709-to-OpenLog-transformer-(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Rec709-to-OpenLog-transformer-(Technical).cube",
-    "sourceSha256": "cf5e62567eec0bd4f479659ccca8b8fe9e55b024c3922459def9558b64e9e5df"
+    "sourceSha512": "7456449fde6cfb9441062f93c1e24094a8bcf29a917e54f4f888bbafddfaf7d0f066f53701aca53388ccb590f7ed9fbf43c4173efa641f2d8cec3f934ea0ac91"
   },
   {
     "id": "openluts-open-rec709-to-srgb-transformer-technical",
@@ -117,7 +117,7 @@
     "lutPath": "assets/luts/openluts/Open-Rec709-to-sRGB-transformer-(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Rec709-to-sRGB-transformer-(Technical).cube",
-    "sourceSha256": "aab97d4920bc8fe111e72670eca6ff17258ee7572214abd356eb4b5a1441fbc4"
+    "sourceSha512": "fbb411fb9c01b715c6dca5a20463ccdf7eb59bda827430296f0630fe659840376d513e42204f664618d3b1b33049633f5ecabd54e80d01eaaff704ab3128b126"
   },
   {
     "id": "openluts-open-slog-to-rec709-technical",
@@ -132,7 +132,7 @@
     "lutPath": "assets/luts/openluts/Open-SLOG-to-Rec709-(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-SLOG-to-Rec709-(Technical).cube",
-    "sourceSha256": "15b5079823c0aad904df9758615ac9e60143c623448f083bd1d18be991b113c9"
+    "sourceSha512": "645710c1f988ae82107f943f6cb516352fa74f6eb6ed6de396d3db2365a141e2e683f59ee0b5d7f73505caa35a3e430a51635789465b1eb4d4cf727b65bffcee"
   },
   {
     "id": "openluts-open-slog3-to-rec709-transformer-technical",
@@ -147,7 +147,7 @@
     "lutPath": "assets/luts/openluts/Open-SLOG3-to-Rec709-Transformer (Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-SLOG3-to-Rec709-Transformer%20(Technical).cube",
-    "sourceSha256": "87ba9a21cdea1b9b9a6c341135e65b41e91485069d23f4a71548fb56cf7e8f5c"
+    "sourceSha512": "215e53bd33181e97b7ed6d39adbc71c3da195770a7a830e8c3b594efb711a4f728351acf542220e7772ae55df4b112d7e869d89628a80a343c453133138a3492"
   },
   {
     "id": "openluts-open-soft-light-technical",
@@ -162,7 +162,7 @@
     "lutPath": "assets/luts/openluts/Open-Soft-Light-(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Soft-Light-(Technical).cube",
-    "sourceSha256": "1685ae54bece8c5f64d9834bd9116d2db1601814475ee1d1c912626b205d9c38"
+    "sourceSha512": "c1b76f7938dd498d56ce78053272c62562535d3b04c64d333e2ef64eebfd6cd6f0bca2fcc767d71c29e47c8947943077c4fa10a4a552f5b7d7a821b5fedeefbb"
   },
   {
     "id": "openluts-open-srgb-to-rec709-transformer-technical",
@@ -177,7 +177,7 @@
     "lutPath": "assets/luts/openluts/Open-sRGB-to-Rec709-transformer-(Technical).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-sRGB-to-Rec709-transformer-(Technical).cube",
-    "sourceSha256": "1c67df6eeb5b55d1eaff2357754249d40918f5f020b39a08a880a37cdd6d8f1f"
+    "sourceSha512": "5ca158e69114d2ccfb2f62f53e6f90917b454f2445972dac81e4e7cfba3ba7ebed3aafe9b3ccb0921d685acd4a27be57dafcb3642dbdaca513cec0531b0fba17"
   },
   {
     "id": "openluts-open-teal-orange-creative",
@@ -192,7 +192,7 @@
     "lutPath": "assets/luts/openluts/Open-Teal-&-Orange-(Creative).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open-Teal-%26-Orange-(Creative).cube",
-    "sourceSha256": "6484d0c34817766ba7ec443396712a12225d70f9c806f4dc366953bb6abfe3bc"
+    "sourceSha512": "305dea9e3e88009cf6f4b4df618adc5f6d37bd92c66f45c14eb4d1d2cb503658731feb0d5946f1bbe38dee669f7843d3b9e3212a9b3d1f9174ce6c103f9cf5af"
   },
   {
     "id": "openluts-open-teal-orange-depreciated",
@@ -207,6 +207,6 @@
     "lutPath": "assets/luts/openluts/Open Teal & Orange (Depreciated).cube",
     "license": "CC0-1.0",
     "source": "https://raw.githubusercontent.com/darkyboys/openluts/b30533c4d292a66e0733b69981bde709cc3fda68/Open%20Teal%20%26%20Orange%20(Depreciated).cube",
-    "sourceSha256": "966d64c84b9b22a8b33f92a1be8bb6ff1db87865425a28bb307f6bb245c3a1e9"
+    "sourceSha512": "955e8589cdd6379a596bd8f8739a09451e7113d95ab7651ee554c98b6c67a94e4565ee410348b4d1c531f62e4cba8fd729475b7c871deb903a5953450280a3bf"
   }
 ]

@@ -89,7 +89,7 @@ Aucun compte, aucun abonnement, aucun filigrane. Vos médias restent sur votre o
 - **WebGL 2** : moteur couleur multi-passes partagé par l’aperçu, les vignettes et l’export (étalonnage, LUT 3D, pyramide de flou pour la diffusion, passes anamorphiques).
 - **FFmpeg** (sidecar statique) pour l’analyse, le décodage et l’encodage vidéo ; les images sont étalonnées par le GPU puis encodées.
   Les images circulent en NV12 : converties par le GPU, elles passent par une mémoire partagée avec WebView2 sous Windows, par un serveur privé `127.0.0.1` ailleurs. Plusieurs images sont lues, étalonnées et encodées en même temps.
-  Si le FFmpeg fourni est absent ou ne démarre pas, LumiLooks télécharge au premier lancement la version statique officielle pour Windows, macOS ou Linux (empreinte SHA-256 vérifiée) dans son dossier de données ; hors ligne, un FFmpeg déjà installé sur l’ordinateur est utilisé.
+  Si le FFmpeg fourni est absent ou ne démarre pas, LumiLooks télécharge au premier lancement la version statique officielle pour Windows, macOS ou Linux (empreinte SHA-512 vérifiée) dans son dossier de données ; hors ligne, un FFmpeg déjà installé sur l’ordinateur est utilisé.
 - Les médias sont servis à l’interface par un petit serveur privé sur `127.0.0.1` (requêtes partielles, jeton aléatoire par session).
 
 ## Développement
@@ -133,7 +133,7 @@ branding/            Logo, icônes d’application et favicons (16 → 512 px, .
 ### Publier une version
 
 1. Mettez à jour la version dans `package.json`, `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml`.
-2. Poussez une étiquette (`git tag v2.2.0 && git push origin v2.2.0`) ou lancez **Actions → Build & release → Run workflow** : l’étiquette `v<version>` est alors créée automatiquement.
+2. Poussez une étiquette (`git tag v2.2.1 && git push origin v2.2.1`) ou lancez **Actions → Build & release → Run workflow** : l’étiquette `v<version>` est alors créée automatiquement.
 3. Le workflow **Build & release** compile Windows x64, macOS arm64, macOS x64 et Linux (.deb + AppImage), puis publie les fichiers et `SHA512SUMS.txt` dans une Release GitHub. Copiez-les ensuite sur [lumilooks.luminosweb.com](https://lumilooks.luminosweb.com).
 4. Sur l’ordinateur qui possède la clé de signature, lancez `npm run release:updates` : les fichiers de la Release sont téléchargés, contrôlés (SHA-512) et signés, puis `updates/latest.json` est écrit. Envoyez ce fichier sur `main` : les applications installées proposent la version dans les 3 heures ou à leur prochain démarrage. `npm run release:updates -- --verify` contrôle ce qui est en ligne.
 

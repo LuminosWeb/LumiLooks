@@ -12,7 +12,7 @@
     "lutPath": "assets/luts/slay/slay-01-amber.cube",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-01-amber.cube",
-    "sourceSha256": "5912a5761bb9663901ae1a311add997055390e94972f77fe32407d88dca20b08"
+    "sourceSha512": "27ec4c28fe224f56feb51ad38a8b6d67c52bce5ed00ca373823f25a1796a8a21925bddff71f6b14cace1955aab0154d350c07beb5acebf8c2ed1f4823d337c53"
   },
   {
     "id": "slay-slay-02-fade",
@@ -27,7 +27,7 @@
     "lutPath": "assets/luts/slay/slay-02-fade.cube",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-02-fade.cube",
-    "sourceSha256": "0fc029d88a11c13abad35729c4a665ccd4bccfe8fb841d89874ab6c74651dc96"
+    "sourceSha512": "b924ed1d044c79999cf9f01e080a6a798ff72d3f9a328f8f45fb225773097d4d97e94d17563419d01269ffebb9e736533d45fb427aa8829bf40ec10c6dc91a5c"
   },
   {
     "id": "slay-slay-03-neon",
@@ -42,7 +42,7 @@
     "lutPath": "assets/luts/slay/slay-03-neon.cube",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-03-neon.cube",
-    "sourceSha256": "07ac89f666c74e638d79fb28f4de5a5e18ae47bfc9ba04bb5c50e005555e7141"
+    "sourceSha512": "be4eb976d751d0c4043d2de7a9a1efbe1a1e0f71fc84285827316a871eb310fc77f330660e9afaf5c63998d03599d80493942af968802d53adce4c8b7dfa1ea6"
   },
   {
     "id": "slay-slay-04-film",
@@ -57,7 +57,7 @@
     "lutPath": "assets/luts/slay/slay-04-film.cube",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-04-film.cube",
-    "sourceSha256": "d846f24a0ce3affbeaa5f3969b0dde5b54018a9aedf7e46614bf963fffbf4738"
+    "sourceSha512": "2958f09039f88cf01e0eb290c97dafeb6880318d6a4028e1631bec1856730b82e6332361dad0019582aeef66bf31a0774025a834f91309cfe398fe647a46da47"
   },
   {
     "id": "slay-slay-05-portrait",
@@ -72,6 +72,6 @@
     "lutPath": "assets/luts/slay/slay-05-portrait.cube",
     "license": "CC-BY-4.0",
     "source": "https://raw.githubusercontent.com/slaycamera/luts/a1709044efe115640dde1dee17d4185fc059af0d/luts/slay-05-portrait.cube",
-    "sourceSha256": "432898146d41e061db1d36d37f89130d1394fb9f4eb13e80630e18e10d2cc895"
+    "sourceSha512": "7db112573919f2540618f2316c017b3672b3edc028e08837974d0d82ba78f04570111e516ba5fc1241fe6786f514d95605f28521ef1c724e1cb904d67e511620"
   }
 ]

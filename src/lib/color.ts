@@ -22,7 +22,7 @@ export interface Preset {
   pack?: string;
   custom?: boolean;
   lutPath?: string;
-  lutPackedSha256?: string;
+  lutPackedSha512?: string;
 }
 
 export const defaults: Settings = {

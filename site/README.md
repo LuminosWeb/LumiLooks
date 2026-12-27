@@ -1,6 +1,6 @@
 # Site lumilooks.luminosweb.com
 
-Site statique de présentation de LumiLooks (HTML, CSS et JavaScript, sans étape de build). Version du site : 2.2.0.
+Site statique de présentation de LumiLooks (HTML, CSS et JavaScript, sans étape de build). Version du site : 2.2.1.
 
 ## Mise en ligne
 

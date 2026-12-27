@@ -2,11 +2,11 @@
 //!
 //! Resolution order: `LUMILOOKS_FFMPEG` → the sidecar bundled next to the executable → a copy LumiLooks
 //! downloaded earlier into its data folder. When none of them starts, the frontend asks for `ffmpeg_install`,
-//! which downloads the pinned static build (SHA-256 checked) for this platform. If the download is impossible
+//! which downloads the pinned static build (SHA-512 checked) for this platform. If the download is impossible
 //! (offline, proxy…), an FFmpeg already installed on the system is used as a last resort.
 use crate::ffmpeg;
 use serde::Serialize;
-use sha2::{Digest, Sha256};
+use sha2::{Digest, Sha512};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -20,20 +20,20 @@ const MAX_DOWNLOAD: usize = 120 * 1024 * 1024;
 
 struct Asset {
     name: &'static str,
-    sha256: &'static str,
+    sha512: &'static str,
     size: u64,
 }
 
-/// Pinned build for the running platform (digests published by GitHub for release b6.1.1).
+/// Pinned build for the running platform (digests computed from the archives of release b6.1.1, whose GitHub digests matched).
 fn asset() -> Option<Asset> {
     let (os, arch) = (std::env::consts::OS, std::env::consts::ARCH);
     Some(match (os, arch) {
         // Windows on Arm runs the x64 build through emulation.
-        ("windows", "x86_64" | "aarch64") => Asset { name: "ffmpeg-win32-x64.gz", sha256: "8883a3dffbd0a16cf4ef95206ea05283f78908dbfb118f73c83f4951dcc06d77", size: 29_581_307 },
-        ("macos", "aarch64") => Asset { name: "ffmpeg-darwin-arm64.gz", sha256: "8923876afa8db5585022d7860ec7e589af192f441c56793971276d450ed3bbfa", size: 19_246_198 },
-        ("macos", "x86_64") => Asset { name: "ffmpeg-darwin-x64.gz", sha256: "929b375c1182d956c51f7ac25e0b2b0411fb01f6f407aa15c9758efeb4242106", size: 25_296_431 },
-        ("linux", "x86_64") => Asset { name: "ffmpeg-linux-x64.gz", sha256: "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa", size: 29_354_986 },
-        ("linux", "aarch64") => Asset { name: "ffmpeg-linux-arm64.gz", sha256: "754a678672298bc68156adff58aa7385a592c2b30b1d0ae8750c45c915c4bac0", size: 25_568_691 },
+        ("windows", "x86_64" | "aarch64") => Asset { name: "ffmpeg-win32-x64.gz", sha512: "54d7e669b4d1dd44f68cab031892d56a8982ae7252164b1e13e6a9bb0aa37cb1d8b2d4085c19fd777689a500e27a89f5948b0e3b462b45bdbf77d4af5fc5b847", size: 29_581_307 },
+        ("macos", "aarch64") => Asset { name: "ffmpeg-darwin-arm64.gz", sha512: "7b733f3e97e4083031a7bde81e62d8020afb54c3c961205f8b0d2e274067db50e3266cf6965d3e0b8ce22113b7e304c7e27d8d39da72f01b8b0423b4ae3e998a", size: 19_246_198 },
+        ("macos", "x86_64") => Asset { name: "ffmpeg-darwin-x64.gz", sha512: "b26f064ea24145266226cf0e6cfe427f552d3ebc6261593e2f823196c363ade6ea3e973297b1fbddbe98155b78f88360a5b7d6c16c72be9f66c40da98665c742", size: 25_296_431 },
+        ("linux", "x86_64") => Asset { name: "ffmpeg-linux-x64.gz", sha512: "81dbd3342b1232484d62638f3c6069165f36ce488c90871a0c9b286777df0ab74b6850c40777d7c3d929da3dd2288ea01c672f543cfd9f78dc8f4026a9d7ff27", size: 29_354_986 },
+        ("linux", "aarch64") => Asset { name: "ffmpeg-linux-arm64.gz", sha512: "b2cefbd76e98a760937bb3a439b354895f1dd6f6951f4e2c11717f52ed662d41ec00fa9119621da6a304ec94d5116de5a278df8a2692a0f76b4317d12bb2feaf", size: 25_568_691 },
         _ => return None,
     })
 }
@@ -198,9 +198,9 @@ fn install_to(target: &Path, emit: impl Fn(&'static str, u64, u64)) -> Result<Pa
     let compressed = download(&format!("{RELEASE}{}", asset.name), asset.size, |done, total| emit("download", done, total))?;
 
     emit("verify", asset.size, asset.size);
-    let digest = Sha256::digest(&compressed).iter().map(|b| format!("{b:02x}")).collect::<String>();
-    if digest != asset.sha256 {
-        return Err("Le fichier FFmpeg téléchargé est corrompu (empreinte SHA-256 incorrecte). Vérifiez votre connexion puis réessayez.".into());
+    let digest = Sha512::digest(&compressed).iter().map(|b| format!("{b:02x}")).collect::<String>();
+    if digest != asset.sha512 {
+        return Err("Le fichier FFmpeg téléchargé est corrompu (empreinte SHA-512 incorrecte). Vérifiez votre connexion puis réessayez.".into());
     }
 
     emit("install", asset.size, asset.size);
@@ -294,7 +294,7 @@ mod tests {
         let arch = matches!(std::env::consts::ARCH, "x86_64" | "aarch64");
         if desktop && arch {
             let asset = asset().expect("pinned FFmpeg build");
-            assert_eq!(asset.sha256.len(), 64);
+            assert_eq!(asset.sha512.len(), 128);
             assert!(asset.name.starts_with("ffmpeg-") && asset.name.ends_with(".gz"));
         }
     }
