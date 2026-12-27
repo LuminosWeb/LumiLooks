@@ -1,4 +1,4 @@
-//! Updates of the application, on Windows, macOS and Linux (same system as LumiLooks).
+//! Updates of the application, on Windows, macOS and Linux.
 //!
 //! The installers come from the GitHub releases. Each one is signed with a key kept out of the
 //! repository: an installer that was altered, or announced under another version number, is never run.

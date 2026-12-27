@@ -1,6 +1,6 @@
 # Site lumilooks.luminosweb.com
 
-Site statique de présentation de LumiLooks (HTML, CSS et JavaScript, sans étape de build). Version du site : 2.2.1.
+Site statique de présentation de LumiLooks (HTML, CSS et JavaScript ; `styles.css` est déjà compilé). Version du site : 2.2.1.
 
 ## Mise en ligne
 
@@ -14,17 +14,19 @@ Le serveur doit accepter les fichiers de plus de 100 Mo (AppImage ≈ 191 Mo). L
 
 ## Contenu
 
+- Ouverture : la fenêtre de l’application, avec une vidéo avant et après correction. La ligne suit la souris.
+- Tout est gratuit, puis les quatre étapes : ajouter, choisir un look, ajuster, exporter. Captures dans `assets/app/`, en clair et en sombre.
+- Une vidéo, sept looks : les tables de couleurs sont dans `assets/looks.webp`.
+- Essai en ligne : le moteur de couleur (`lumi-engine.js`) étalonne une photo ou une vidéo dans le navigateur, sans envoi.
+- Effets d’objectif (`lumi-optics.js`), poids de l’application, questions, téléchargements.
 - Thème clair par défaut, thème sombre au choix (mémorisé dans le navigateur).
-- Hero vidéo : une ville au crépuscule réétalonnée en continu par une tête de lecture violette (Golden hour, Midnight violet, Anamorphic night, original).
-- **Nouveau dans la 2.2** : export par la carte graphique avec des réglages propres à chaque média, chaîne d’effets redessinée, mise à jour depuis l’application. Captures dans `assets/new/`, en thème sombre et clair.
-- En pratique : cinq démonstrations filmées dans l’application (look, intensité et Avant / Après, courbes, montage vidéo, export), `assets/clips/`.
-- Effets visuels : rendus du moteur (`assets/effects/`) et démonstration de l’onglet Effets.
-- Flou de mouvement façon RSMB : bascule Avant / Après ↔ vecteurs de mouvement.
-- Espace de travail : panneaux repliables (`assets/panels/`) et passage clair / sombre.
-- Démo en ligne : le moteur couleur (`lumi-engine.js`) étalonne une photo ou une vidéo dans le navigateur, sans envoi.
-- Pellicule des looks, film de présentation lu depuis le CDN LuminosWeb, téléchargements, FAQ.
-- Pied de page avec accès au dépôt GitHub, aux notes de version et aux sommes SHA-512.
 
-Lors d’une nouvelle version, mettez à jour les noms de fichiers, tailles et numéro de version dans `index.html` (sections hero, téléchargements et pied de page).
+## Modifier
 
-Médias de démonstration : vidéos et photos Pexels (licence Pexels, crédits dans le pied de page).
+Le style est écrit avec Tailwind CSS v4 dans `_src/site.css`. Dans `_src/`, lancez `npm install` puis la commande de `package.json` pour refaire `styles.css`.
+
+Les positions de l’image en direct (`.viewer`) et du cadre des étapes (`.steps`) dépendent des captures de l’application : vérifiez-les si vous changez les captures.
+
+Lors d’une nouvelle version, mettez à jour les noms de fichiers, les tailles et les numéros de version dans `index.html` (ouverture, questions, téléchargements).
+
+Vidéos et photos de démonstration : LuminosWeb et Pexels (crédits dans le pied de page).

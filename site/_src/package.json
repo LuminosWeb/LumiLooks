@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "description": "Compile site.css (Tailwind CSS v4) vers ../styles.css",
+  "scripts": {
+    "build": "tailwindcss -i site.css -o ../styles.css --minify",
+    "dev": "tailwindcss -i site.css -o ../styles.css --watch"
+  },
+  "devDependencies": { "@tailwindcss/cli": "^4", "tailwindcss": "^4" }
+}
