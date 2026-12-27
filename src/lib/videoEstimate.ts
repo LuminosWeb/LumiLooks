@@ -1,7 +1,6 @@
-/* Bitrate recommendations and file-size estimates for the video export dialog. */
+/* Bitrate recommendations and file-size estimates for the export dialog. */
 export type Quality = 'compact' | 'high' | 'maximum';
 export type EncoderKind = 'cpu' | 'gpu';
-export const qualityLabels: Record<Quality, string> = { compact: 'Fichier compact', high: 'Haute qualité', maximum: 'Qualité maximale' };
 const bitsPerPixel: Record<Quality, number> = { compact: 0.06, high: 0.12, maximum: 0.24 };
 export const MIN_KBPS = 500, MAX_KBPS = 200000;
 
@@ -26,28 +25,7 @@ export function formatBytes(bytes: number) {
   while (v >= 1000 && i < units.length - 1) { v /= 1000; i++; }
   return `${v.toLocaleString('fr-FR', { maximumFractionDigits: v < 10 && i > 0 ? 1 : 0 })} ${units[i]}`;
 }
-/** Rough per-pixel cost estimate for the image export (lossless PNG ≈ 3 bytes/px, JPEG/WebP ≈ 0.35). */
-export function estimateImageBytes(width: number, height: number, format: string) {
-  const px = width * height;
-  if (format === 'png') return px * 2.2;
-  if (format === 'pdf') return px * 2.0;
-  return px * 0.35;
-}
-export function encoderNotes(kind: EncoderKind, format: string, gpuLabel?: string) {
-  if (kind === 'gpu') return {
-    title: `Carte graphique${gpuLabel ? ' · ' + gpuLabel : ''}`,
-    lines: [
-      'Encodage matériel : jusqu’à 5 à 10 × plus rapide, le processeur reste disponible.',
-      'À débit égal, l’image est légèrement moins fine (environ 10 à 20 % de débit en plus pour la même qualité).',
-      format === 'webm' ? 'WebM est encodé en AV1 par la carte graphique (lecture récente requise).' : 'Idéal pour la 4K, les longues vidéos et les débits élevés.',
-    ],
-  };
-  return {
-    title: format === 'webm' ? 'Processeur · VP9' : format === 'wmv' ? 'Processeur · WMV' : 'Processeur · x264',
-    lines: [
-      'Compression la plus efficace : la meilleure qualité possible à débit égal.',
-      'Rendu plus lent et processeur fortement sollicité pendant l’export.',
-      'Recommandé pour les débits faibles, l’archivage et une compatibilité maximale.',
-    ],
-  };
+export function formatBitrate(kbps: number) {
+  if (kbps < 1000) return `${Math.round(kbps)} kbit/s`;
+  return `${(kbps / 1000).toLocaleString('fr-FR', { maximumFractionDigits: kbps < 100000 ? 1 : 0 })} Mbit/s`;
 }

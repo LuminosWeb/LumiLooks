@@ -7,7 +7,6 @@ import { Timeline } from './components/Timeline';
 import { ControlsPanel } from './components/ControlsPanel';
 import { ChainPanel } from './components/ChainPanel';
 import { ExportDialog } from './components/ExportDialog';
-import { BatchExportDialog, showBatchExport } from './components/BatchExportDialog';
 import { HelpDialog, NameDialog, Toast } from './components/Dialogs';
 import { FfmpegDialog } from './components/FfmpegSetup';
 import { closePopups } from './components/ui/controls';
@@ -33,7 +32,7 @@ function useGlobalEvents() {
           e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); closePopups();
           if (k === 'o') actions.attempt(e.shiftKey ? actions.openProject : actions.importMedia);
           if (k === 's') actions.attempt(actions.saveProject);
-          if (k === 'e') { if (e.shiftKey) showBatchExport(); else showExport(); }
+          if (k === 'e') { showExport(e.shiftKey); }
           return;
         }
         if (e.key === '[') { e.preventDefault(); actions.toggleLeft(); return; }
@@ -80,7 +79,7 @@ function useGlobalEvents() {
         cleanups.push(unlisten);
       });
       // Test hook: lets automated checks import files without the native dialog.
-      (window as unknown as Record<string, unknown>).__lumilooks = { importPaths: actions.importPaths, applyPreset: actions.applyPreset, setSettings: actions.setSettings, getState, applyCorrectionText: actions.applyCorrectionText };
+      (window as unknown as Record<string, unknown>).__lumilooks = { importPaths: actions.importPaths, applyPreset: actions.applyPreset, setSettings: actions.setSettings, getState, setState, applyCorrectionText: actions.applyCorrectionText };
     } else {
       let depth = 0;
       const over = (e: DragEvent) => e.preventDefault();
@@ -117,7 +116,6 @@ export default function App() {
         {chrome && <ChainPanel />}
       </div>
       <ExportDialog />
-      <BatchExportDialog />
       <NameDialog />
       <HelpDialog />
       <FfmpegDialog />

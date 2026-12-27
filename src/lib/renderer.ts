@@ -4,6 +4,7 @@
  *   2. diffusion – soft-threshold prefilter and a dual-filter blur pyramid (optical diffusion / Pro-Mist)
  *   3. streak    – thresholded highlights stretched horizontally (anamorphic flare)
  *   4. composite – diffusion, anamorphic flare, haze/flare light, vignette and film grain
+ * Exported video frames come in and go out as NV12: two extra passes convert them on the graphics card.
  * The same class renders the preview, the look thumbnails and every exported photo / video frame.
  */
 import { effectiveSettings, hueRGB, hslBands, curveChannels, type Enabled, type Lut, type Settings } from './color';
@@ -396,7 +397,57 @@ void main(){
  outColor=vec4(c,base.a);
 }`;
 
-type Source = TexImageSource | Uint8Array;
+/** Limited-range NV12 to RGB. H.264, HEVC and AV1 align each chroma sample with the left luma sample of its pair. */
+const unpackFragment = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 outColor;
+uniform sampler2D lumaTex,chromaTex;
+uniform vec2 weights;
+uniform float chromaWidth;
+void main(){
+ float y=(texture(lumaTex,uv).r*255.-16.)/219.;
+ vec2 c=(texture(chromaTex,uv+vec2(.25/chromaWidth,0.)).rg*255.-128.)/224.;
+ float kr=weights.x,kb=weights.y,kg=1.-kr-kb;
+ float r=y+2.*(1.-kr)*c.y,b=y+2.*(1.-kb)*c.x;
+ outColor=vec4(clamp(vec3(r,(y-kr*r-kb*b)/kg,b),0.,1.),1.);
+}`;
+
+/** RGB to limited-range NV12, four bytes per output pixel, first row at the top: luma rows, then interleaved chroma rows. */
+const packFragment = `#version 300 es
+precision highp float;
+uniform sampler2D tex;
+uniform vec2 weights;
+uniform ivec2 size;
+out vec4 outColor;
+float luma(vec3 c){return dot(c,vec3(weights.x,1.-weights.x-weights.y,weights.y));}
+float lumaAt(int x,int y){return (16.+219.*luma(texelFetch(tex,ivec2(min(x,size.x-1),size.y-1-y),0).rgb))/255.;}
+vec2 chromaAt(int column,int row){
+ vec2 px=1./vec2(size);
+ float x=float(min(column,size.x/2-1)*2),y=1.-float(row*2+1)*px.y;
+ vec3 c=(texture(tex,vec2(x*px.x,y)).rgb+texture(tex,vec2((x+1.)*px.x,y)).rgb)*.5;
+ float l=luma(c);
+ return (128.+224.*vec2((c.b-l)/(2.*(1.-weights.y)),(c.r-l)/(2.*(1.-weights.x))))/255.;
+}
+void main(){
+ ivec2 p=ivec2(gl_FragCoord.xy);
+ if(p.y<size.y)outColor=vec4(lumaAt(p.x*4,p.y),lumaAt(p.x*4+1,p.y),lumaAt(p.x*4+2,p.y),lumaAt(p.x*4+3,p.y));
+ else outColor=vec4(chromaAt(p.x*2,p.y-size.y),chromaAt(p.x*2+1,p.y-size.y));
+}`;
+
+export type Matrix = 'bt601' | 'bt709' | 'bt2020';
+/** Red and blue luma weights of each YUV matrix. */
+const lumaWeights: Record<Matrix, [number, number]> = { bt601: [0.299, 0.114], bt709: [0.2126, 0.0722], bt2020: [0.2627, 0.0593] };
+/** Decoded video frame: a luma plane followed by the interleaved chroma plane, both limited range. */
+export interface Nv12Frame { nv12: Uint8Array; matrix: Matrix }
+type Source = TexImageSource | Nv12Frame;
+const isNv12 = (source: Source): source is Nv12Frame => 'nv12' in source;
+/** Runs after the pending events and is not throttled in a hidden window, unlike timers. */
+const nextTask = () => new Promise<void>((resolve) => {
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => { channel.port1.close(); resolve(); };
+  channel.port2.postMessage(0);
+});
 /** Video frame timing: lets the renderer pair neighbouring frames for the motion blur. */
 export interface FrameInfo { time: number; duration: number }
 export type MotionState = 'off' | 'ready' | 'needs-previous';
@@ -410,6 +461,8 @@ export interface RenderOptions {
   previous?: { source: Source; frame: FrameInfo };
   /** Preview only: draws the motion vectors in colour. */
   showVectors?: boolean;
+  /** Video export: packs the result as NV12 with this matrix, to be read with `readFrame`, instead of drawing on the canvas. */
+  pack?: Matrix;
 }
 interface MotionFrame { time: number; dims: string }
 
@@ -423,6 +476,10 @@ export class ColorRenderer {
   private motion: { slot: number; curr: MotionFrame | null; prev: MotionFrame | null; flowKey: string; field: Target | null } = { slot: 0, curr: null, prev: null, flowKey: '', field: null };
   /** After each render: whether the motion blur was applied, or needs a neighbouring frame (see RenderOptions.previous). */
   motionState: MotionState = 'off';
+  /** NV12 conversion of the video export, compiled on first use. */
+  private packPrograms: Record<'unpack' | 'pack', Program> | null = null;
+  private planes: { luma: WebGLTexture; chroma: WebGLTexture; width: number; height: number } | null = null;
+  private readBuffers: { buffer: WebGLBuffer; size: number }[] = [];
   private imageTex: WebGLTexture;
   private lutTex: WebGLTexture;
   private lutSource: unknown = null;
@@ -568,16 +625,74 @@ export class ColorRenderer {
     return s.diffusionAmount > 0 || s.flareAmount > 0 || s.hazeAmount > 0 || s.aberration !== 0 || s.distortion !== 0 || s.mblurAmount > 0;
   }
 
-  private upload(source: Source, width: number, height: number) {
+  /** Sends an image to the graphics card. `topDown`: its first row is at the top, unlike the images of the page. */
+  private upload(source: Source, width: number, height: number): { texture: WebGLTexture; topDown: boolean } {
+    if (isNv12(source)) return { texture: this.unpack(source, width, height), topDown: true };
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.imageTex);
-    const raw = source instanceof Uint8Array;
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, !raw);
-    if (raw) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    return raw;
+    return { texture: this.imageTex, topDown: false };
+  }
+
+  private packProgram() {
+    if (!this.packPrograms) this.packPrograms = { unpack: this.compile(unpackFragment), pack: this.compile(packFragment) };
+    return this.packPrograms;
+  }
+
+  /** Converts a decoded frame to RGB on the graphics card. */
+  private unpack({ nv12, matrix }: Nv12Frame, width: number, height: number) {
+    const gl = this.gl, { unpack } = this.packProgram(), cw = width / 2, ch = height / 2, pixels = width * height;
+    if (!this.planes || this.planes.width !== width || this.planes.height !== height) {
+      if (this.planes) { gl.deleteTexture(this.planes.luma); gl.deleteTexture(this.planes.chroma); }
+      const luma = this.texture2D();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, width, height, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+      const chroma = this.texture2D();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, cw, ch, 0, gl.RG, gl.UNSIGNED_BYTE, null);
+      this.planes = { luma, chroma, width, height };
+    }
+    const { luma, chroma } = this.planes;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.bindTexture(gl.TEXTURE_2D, luma);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RED, gl.UNSIGNED_BYTE, nv12);
+    gl.bindTexture(gl.TEXTURE_2D, chroma);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cw, ch, gl.RG, gl.UNSIGNED_BYTE, nv12, pixels);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    const frame = this.target('decoded', width, height);
+    this.draw(unpack, frame, { lumaTex: luma, chromaTex: chroma }, (u) => { gl.uniform2f(u.weights, ...lumaWeights[matrix]); gl.uniform1f(u.chromaWidth, cw); });
+    return frame.texture;
+  }
+
+  /** Reads the frame packed by the last render without blocking: the copy completes while the next frames are drawn. */
+  async readFrame(into?: Uint8Array): Promise<Uint8Array> {
+    const gl = this.gl, packed = this.targets.get('packed');
+    if (!packed) throw Error('Aucune image à lire.');
+    const size = packed.width * packed.height * 4;
+    const slot = this.readBuffers.pop() || { buffer: gl.createBuffer()!, size: 0 };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, packed.framebuffer);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, slot.buffer);
+    if (slot.size !== size) { gl.bufferData(gl.PIXEL_PACK_BUFFER, size, gl.STREAM_READ); slot.size = size; }
+    gl.readPixels(0, 0, packed.width, packed.height, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+    gl.flush();
+    for (;;) {
+      await nextTask();
+      const status = gl.isContextLost() ? gl.WAIT_FAILED : gl.clientWaitSync(fence, 0, 0);
+      if (status === gl.WAIT_FAILED) throw Error('La carte graphique a interrompu le rendu. Relancez l’export.');
+      if (status !== gl.TIMEOUT_EXPIRED) break;
+    }
+    gl.deleteSync(fence);
+    const data = into || new Uint8Array(size);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, slot.buffer);
+    gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, data);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    this.readBuffers.push(slot);
+    return data;
   }
 
   private motionProgram() {
@@ -679,26 +794,29 @@ export class ColorRenderer {
   render(source: Source, width: number, height: number, options: RenderOptions = {}) {
     const gl = this.gl;
     const w = Math.max(1, Math.round(options.width || width)), h = Math.max(1, Math.round(options.height || height));
-    if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
+    if (!options.pack && (this.canvas.width !== w || this.canvas.height !== h)) { this.canvas.width = w; this.canvas.height = h; }
     const frameAspect = w / h;
     gl.disable(gl.BLEND);
 
     // 1. Grade
     const grade = (target: Target, src: Source, srcWidth: number, srcHeight: number) => {
-      const raw = this.upload(src, srcWidth, srcHeight);
-      this.gradeInto(target, raw, srcWidth, srcHeight, options, frameAspect);
+      this.gradeInto(target, this.upload(src, srcWidth, srcHeight), srcWidth, srcHeight, options, frameAspect);
     };
     const base = this.target('base', w, h);
     grade(base, source, width, height);
     // Motion blur sits right after the grade: diffusion and flares derive from the blurred image, grain stays sharp.
     const graded = this.motionBlur(base, grade, width, height, options);
-    this.composeOptics(graded, width, height, w, h, options);
+    const { pack } = options, output = pack ? this.target('rendered', w, h) : null;
+    this.composeOptics(graded, output, width, height, w, h, options);
+    if (!pack || !output) return;
+    const program = this.packProgram().pack, packed = this.target('packed', Math.ceil(w / 4), (h * 3) / 2);
+    this.draw(program, packed, { tex: output.texture }, (u) => { gl.uniform2f(u.weights, ...lumaWeights[pack]); gl.uniform2i(u.size, w, h); });
   }
 
-  private gradeInto(base: Target, raw: boolean, width: number, height: number, options: RenderOptions, frameAspect: number) {
+  private gradeInto(base: Target, image: { texture: WebGLTexture; topDown: boolean }, width: number, height: number, options: RenderOptions, frameAspect: number) {
     const gl = this.gl, s = this.settings, amount = s.intensity / 100;
     this.draw(this.programs.grade, base, {}, (u) => {
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.imageTex); gl.uniform1i(u.image, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, image.texture); gl.uniform1i(u.image, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_3D, this.lutTex); gl.uniform1i(u.lut, 1);
       gl.uniform2f(u.resolution, width, height);
       gl.uniform1f(u.glow, Math.max(0, s.glow)); gl.uniform1f(u.sharpness, Math.max(0, s.sharpness));
@@ -708,7 +826,7 @@ export class ColorRenderer {
       gl.uniform1f(u.intensity, amount);
       gl.uniform1f(u.split, options.split ?? 0.5);
       gl.uniform1i(u.compare, options.compare ? 1 : 0); gl.uniform1i(u.bypass, options.bypass ? 1 : 0);
-      gl.uniform1i(u.flipY, raw ? 1 : 0); gl.uniform1i(u.rotation, options.rotation || 0);
+      gl.uniform1i(u.flipY, image.topDown ? 1 : 0); gl.uniform1i(u.rotation, options.rotation || 0);
       gl.uniform2f(u.crop, ...(options.crop || [1, 1]));
       gl.uniform1f(u.distortion, (s.distortion / 100) * 0.45 * amount);
       gl.uniform1f(u.aberration, (s.aberration / 100) * 0.012 * amount);
@@ -716,7 +834,7 @@ export class ColorRenderer {
     });
   }
 
-  private composeOptics(base: Target, width: number, height: number, w: number, h: number, options: RenderOptions) {
+  private composeOptics(base: Target, output: Target | null, width: number, height: number, w: number, h: number, options: RenderOptions) {
     const gl = this.gl, s = this.settings, amount = s.intensity / 100, frameAspect = w / h;
     // 2. Optical diffusion pyramid
     const diffusion = s.diffusionAmount > 0 && amount > 0;
@@ -768,7 +886,7 @@ export class ColorRenderer {
 
     // 4. Composite
     const hue = (value: number, keep: number) => hueRGB(value).map((v) => keep + v * (1 - keep));
-    this.draw(this.programs.composite, null, { baseTex: base.texture, bloomTex: (bloom || base).texture, streakTex: (streak || base).texture }, (u) => {
+    this.draw(this.programs.composite, output, { baseTex: base.texture, bloomTex: (bloom || base).texture, streakTex: (streak || base).texture }, (u) => {
       gl.uniform2f(u.resolution, width, height);
       gl.uniform1f(u.intensity, amount); gl.uniform1f(u.split, options.split ?? 0.5); gl.uniform1f(u.seed, options.seed || 1); gl.uniform1f(u.frameAspect, frameAspect);
       gl.uniform1i(u.compare, options.compare ? 1 : 0); gl.uniform1i(u.bypass, options.bypass ? 1 : 0);
@@ -797,6 +915,8 @@ export class ColorRenderer {
     const gl = this.gl;
     for (const t of this.targets.values()) { gl.deleteTexture(t.texture); gl.deleteFramebuffer(t.framebuffer); }
     this.targets.clear();
+    if (this.planes) { gl.deleteTexture(this.planes.luma); gl.deleteTexture(this.planes.chroma); }
+    for (const { buffer } of this.readBuffers) gl.deleteBuffer(buffer);
     gl.deleteTexture(this.imageTex); gl.deleteTexture(this.lutTex);
     for (const p of Object.values(this.programs)) gl.deleteProgram(p.program);
     gl.getExtension('WEBGL_lose_context')?.loseContext();

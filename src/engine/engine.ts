@@ -1,4 +1,4 @@
-/* Imperative side of the app: media sources, WebGL preview, histogram, thumbnails, playback and history. */
+/* Imperative side of the app: media sources, WebGL preview, thumbnails, playback and history. */
 import { ColorRenderer, geometry } from '../lib/renderer';
 import { defaults, presets, type Lut, type Preset } from '../lib/color';
 import { Viewport } from './viewport';
@@ -17,9 +17,9 @@ type Snapshot = Pick<MediaFile, 'settings' | 'enabled' | 'preset' | 'rotation' |
 
 export const runtime = new Map<string, Runtime>();
 let renderer: ColorRenderer | null = null, thumbRenderer: ColorRenderer | null = null, viewport: Viewport | null = null;
-let previewCanvas: HTMLCanvasElement | null = null, histogramCanvas: HTMLCanvasElement | null = null;
-let stageBox = { width: 0, height: 0 }, renderPending = false, lutDirty = true, histogramTime = 0, thumbnailVersion = 0, videoToken = 0;
-let histogramScratch: HTMLCanvasElement | null = null, resizeObserver: ResizeObserver | null = null;
+let previewCanvas: HTMLCanvasElement | null = null;
+let stageBox = { width: 0, height: 0 }, renderPending = false, lutDirty = true, thumbnailVersion = 0, videoToken = 0;
+let resizeObserver: ResizeObserver | null = null;
 
 export const allPresets = (): Preset[] => { const s = getState(); return [...presets, ...s.bundled, ...s.customLooks]; };
 
@@ -43,7 +43,6 @@ export function attachPreview(canvas: HTMLCanvasElement, stage: HTMLElement, wra
   scheduleRender();
   return () => { resizeObserver?.disconnect(); viewport?.dispose(); viewport = null; renderer?.dispose(); thumbRenderer?.dispose(); renderer = thumbRenderer = null; previewCanvas = null; };
 }
-export const attachHistogram = (canvas: HTMLCanvasElement | null) => { histogramCanvas = canvas; };
 export const zoomBy = (factor: number) => viewport?.zoom(factor);
 export const zoomFit = () => viewport?.reset();
 export const getPreviewCanvas = () => previewCanvas;
@@ -84,7 +83,6 @@ export function renderPreview(mediaTime?: number) {
   const playing = f.type === 'video' && !(rt.source as HTMLVideoElement).paused;
   // Paused on a frame whose neighbour was never rendered (seek, first display): fetch it for the motion blur.
   if (frame && !playing && renderer.motionState === 'needs-previous') fetchNeighbour(f, rt, frame);
-  if (performance.now() - histogramTime > (playing ? 400 : 120)) { drawHistogram(); histogramTime = performance.now(); }
 }
 
 /* ---------- Motion blur neighbour frame ---------- */
@@ -111,31 +109,6 @@ async function fetchNeighbour(f: MediaFile, rt: Runtime, frame: { time: number; 
     neighbour = { source: helper, frame: { time: target, duration: frame.duration } };
     renderPreview();
   } catch { /* No neighbour: the frame stays sharp. */ } finally { if (neighbourPending === key) neighbourPending = ''; }
-}
-
-export function drawHistogram() {
-  if (!histogramCanvas || !previewCanvas) return;
-  if (!histogramScratch) { histogramScratch = document.createElement('canvas'); histogramScratch.width = 180; histogramScratch.height = 100; }
-  const ctx = histogramScratch.getContext('2d', { willReadFrequently: true })!;
-  ctx.clearRect(0, 0, 180, 100);
-  ctx.drawImage(previewCanvas, 0, 0, 180, 100);
-  const data = ctx.getImageData(0, 0, 180, 100).data, bins = [new Uint32Array(64), new Uint32Array(64), new Uint32Array(64)];
-  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 0) for (let c = 0; c < 3; c++) bins[c][data[i + c] >> 2]++;
-  const graph = histogramCanvas, g = graph.getContext('2d')!, css = getComputedStyle(document.documentElement);
-  g.clearRect(0, 0, graph.width, graph.height);
-  g.strokeStyle = css.getPropertyValue('--site-line').trim(); g.lineWidth = 1;
-  for (let x = 0; x <= 4; x++) { g.beginPath(); g.moveTo((x * graph.width) / 4, 0); g.lineTo((x * graph.width) / 4, graph.height); g.stroke(); }
-  let max = 1;
-  for (const bin of bins) for (const v of bin) if (v > max) max = v;
-  g.globalCompositeOperation = 'screen';
-  for (let c = 0; c < 3; c++) {
-    g.beginPath(); g.moveTo(0, graph.height);
-    for (let i = 0; i < 64; i++) g.lineTo((i / 63) * graph.width, graph.height - Math.sqrt(bins[c][i] / max) * (graph.height - 6));
-    g.lineTo(graph.width, graph.height); g.closePath();
-    g.fillStyle = ['#b15c6b80', '#6aa47f80', '#8279d980'][c]; g.fill();
-    g.strokeStyle = ['#d48492', '#7fb79a', '#b2a6f1'][c]; g.stroke();
-  }
-  g.globalCompositeOperation = 'source-over';
 }
 
 /* ---------- Store → preview ---------- */
@@ -317,6 +290,7 @@ export async function ensureMediaThumb(file: MediaFile) {
     source = img; width = img.naturalWidth; height = img.naturalHeight;
   }
   if (!width || !height || getState().fileThumbs[file.id]) return;
+  if (!file.width) updateFile(file.id, { width, height });
   const canvas = document.createElement('canvas'); canvas.width = 240; canvas.height = 158;
   const ratio = Math.max(240 / width, 158 / height);
   canvas.getContext('2d')!.drawImage(source, (240 - width * ratio) / 2, (158 - height * ratio) / 2, width * ratio, height * ratio);

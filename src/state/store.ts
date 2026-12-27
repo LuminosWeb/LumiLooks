@@ -3,6 +3,7 @@ import { allEnabled, normalizedEnabled, normalizedSettings, type Enabled, type L
 import type { Aspect } from '../lib/geometry';
 import { originalVolume } from '../lib/audio';
 import type { VideoInfo } from '../lib/platform';
+import type { ExportChoice } from '../lib/exportSettings';
 
 export type Tab = 'light' | 'color' | 'mixer' | 'curves' | 'wheels' | 'lens' | 'optics' | 'film' | 'crop';
 export type Collection = 'Tous' | 'Packs' | 'Favoris' | 'Mes looks';
@@ -62,8 +63,9 @@ export interface AppState {
   /** Playback only (fullscreen player): never changes the exported audio. */
   muted: boolean;
   playbackVolume: number;
-  /** Media selected for a batch export. */
+  /** Media ticked in the export dialog, and the export settings of each one. */
   exportSelection: string[];
+  exportChoices: Record<string, ExportChoice>;
   workspace: Workspace;
   fullscreen: boolean;
   bundled: Preset[];
@@ -78,7 +80,7 @@ export interface AppState {
   undo: { canUndo: boolean; canRedo: boolean };
   dragging: boolean;
   toast: ToastState | null;
-  dialog: null | 'export' | 'help' | 'batch';
+  dialog: null | 'export' | 'help';
 }
 
 export const readStored = <T,>(key: string, fallback: T): T => {
@@ -114,6 +116,7 @@ export const useStore = create<AppState>(() => ({
   muted: false,
   playbackVolume: Math.max(0, Math.min(100, Number(readStored<number>('lumilooks.playbackVolume', 100)) || 0)),
   exportSelection: [],
+  exportChoices: {},
   workspace: 'grade',
   fullscreen: false,
   bundled: [],

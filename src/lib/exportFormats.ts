@@ -6,12 +6,13 @@ export const videoFormats: VideoFormat[] = [
   { value: 'avi', label: 'AVI · H.264', extension: 'avi', audioKbps: 192, gpu: true },
   { value: 'wmv', label: 'WMV', extension: 'wmv', audioKbps: 192, gpu: false },
 ];
+/** `lossy`: the format has a quality setting. */
 export const imageFormats = [
-  { value: 'png', label: 'PNG · Sans perte', extension: 'png', mime: 'image/png' },
-  { value: 'jpg', label: 'JPG · Haute qualité', extension: 'jpg', mime: 'image/jpeg' },
-  { value: 'jpeg', label: 'JPEG · Haute qualité', extension: 'jpeg', mime: 'image/jpeg' },
-  { value: 'webp', label: 'WebP · Haute qualité', extension: 'webp', mime: 'image/webp' },
-  { value: 'pdf', label: 'PDF · Image pleine page', extension: 'pdf', mime: 'application/pdf' },
+  { value: 'png', label: 'PNG · Sans perte', extension: 'png', mime: 'image/png', lossy: false },
+  { value: 'jpg', label: 'JPG', extension: 'jpg', mime: 'image/jpeg', lossy: true },
+  { value: 'jpeg', label: 'JPEG', extension: 'jpeg', mime: 'image/jpeg', lossy: true },
+  { value: 'webp', label: 'WebP', extension: 'webp', mime: 'image/webp', lossy: true },
+  { value: 'pdf', label: 'PDF · Pleine page', extension: 'pdf', mime: 'application/pdf', lossy: false },
 ] as const;
 export type ImageFormat = (typeof imageFormats)[number]['value'];
 

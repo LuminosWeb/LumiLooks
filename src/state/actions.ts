@@ -58,7 +58,7 @@ export async function setFullscreen(on: boolean) {
 }
 export function setWorkspace(workspace: 'grade' | 'edit') {
   const f = activeFile();
-  if (workspace === 'edit' && f?.type !== 'video') { toast('Importez une vidéo pour la découper et ajuster sa vitesse.'); return; }
+  if (workspace === 'edit' && f?.type !== 'video') { toast('Importez une vidéo pour la découper.'); return; }
   setState({ workspace });
 }
 export function activateTab(tab: Tab) { setState({ tab }); }
@@ -155,7 +155,7 @@ export function applyPreset(id: string) {
 }
 export function resetAll() {
   if (!activeFile()) return;
-  updateActive({ settings: { ...defaults }, enabled: allEnabled(), preset: 'original', lut: null, lutName: null });
+  updateActive({ settings: { ...defaults }, enabled: allEnabled(), preset: 'original', lut: null, lutName: null, speed: 1 });
   commit(); toast('Réglages réinitialisés.');
 }
 export function resetPanel(tab: Tab) {

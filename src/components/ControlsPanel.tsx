@@ -1,11 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { Icon, type IconName } from './ui/Icon';
 import { Check, NumberField, Select, Slider } from './ui/controls';
 import { useActive, useStore, setState, updateActive, type MediaFile, type Tab } from '../state/store';
 import * as actions from '../state/actions';
 import { defaults, hslBands, curveChannels } from '../lib/color';
 import { geometry } from '../lib/geometry';
-import { attachHistogram, drawHistogram } from '../engine/engine';
 
 const tabs: [Tab, string, IconName][] = [
   ['light', 'Lumière', 'sun'], ['color', 'Couleur', 'droplets'], ['mixer', 'Mélangeur', 'mixer'], ['curves', 'Courbes', 'curve'],
@@ -111,7 +110,6 @@ function BalanceWheel({ file }: { file: MediaFile }) {
 function Wheels({ file }: { file: MediaFile }) {
   return (
     <>
-      <p className="control-tip">Teintez séparément les ombres, les tons moyens et les hautes lumières.</p>
       {([['shadow', 'Ombres'], ['mid', 'Tons moyens'], ['high', 'Hautes lumières']] as const).map(([key, name]) => (
         <HueWheel key={key} file={file} hueKey={key + 'Hue'} amountKey={key + 'Amount'} name={name} />
       ))}
@@ -132,13 +130,12 @@ function Curves({ file }: { file: MediaFile }) {
       <div className="curve-channels" role="group" aria-label="Canal de la courbe">
         {curveChannels.map((c) => <button key={c} data-curve-channel={c} aria-pressed={c === channel} onClick={() => setState({ curveChannel: c })}>{names[c]}</button>)}
       </div>
-      <p className="control-tip">Déplacez les points verticalement. Double-cliquez pour les rétablir.</p>
       <div className="curve-plot" id="curve-plot" ref={plot} style={{ ['--curve-color' as string]: ({ Red: '#df6b76', Green: '#76b68c', Blue: '#729bd7' } as Record<string, string>)[channel] || 'var(--site-accent)' }}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path className="curve-grid" fill="none" d="M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100" /><path className="curve-guide" d="M0 100L100 0" /><path className="curve-line" id="curve-line" d={d} />
         </svg>
         {points.map((p) => (
-          <button key={p.key} className="curve-handle" data-curve-key={p.key} role="slider" aria-orientation="vertical" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={p.value}
+          <button key={p.key} className="curve-handle" data-curve-key={p.key} role="slider" title="Double-clic : rétablir" aria-orientation="vertical" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={p.value}
             aria-label={`Courbe ${names[channel]}, ${['basses lumières', 'tons moyens', 'hautes lumières'][p.i]}`} style={{ left: p.x + '%', top: p.y + '%' }}
             onPointerDown={(event) => {
               event.preventDefault(); event.currentTarget.focus();
@@ -165,20 +162,18 @@ function Curves({ file }: { file: MediaFile }) {
   );
 }
 
-/** A titled group of settings with its own eye toggle: hidden effects keep their values but are not applied (preview and export). */
+/** A titled group of settings (`tip`: tooltip of the title) with its own eye toggle: hidden effects keep their values but are not applied (preview and export). */
 function OpticsSection({ file, icon, title, tip, active, toggle, children }: { file: MediaFile; icon: IconName; title: string; tip?: string; active: boolean; toggle: string; children: React.ReactNode }) {
   const visible = (file.settings[toggle] ?? 1) >= 0.5;
   return (
     <section className={'optics-section' + (active && visible ? ' active' : '') + (visible ? '' : ' hidden-effect')} data-effect={toggle}>
-      <h4 className="control-section-title"><Icon name={icon} />{title}
-        {active && <small>{visible ? 'Actif' : 'Masqué'}</small>}
+      <h4 className="control-section-title"><Icon name={icon} /><span title={tip}>{title}</span>
         <button type="button" className={'effect-eye' + (visible ? '' : ' off')} data-effect-toggle={toggle} aria-pressed={visible}
           aria-label={`${visible ? 'Masquer' : 'Afficher'} l’effet ${title}`} title={visible ? 'Masquer cet effet (ses réglages sont conservés)' : 'Afficher cet effet'}
           onClick={() => { actions.setSetting(toggle, visible ? 0 : 1); actions.commit(); }}>
           <Icon name={visible ? 'eye' : 'eye-off'} />
         </button>
       </h4>
-      {tip && <p className="control-tip">{tip}</p>}
       <div className="optics-body">{children}</div>
     </section>
   );
@@ -192,21 +187,20 @@ function MotionBlur({ file }: { file: MediaFile }) {
   ];
   return (
     <OpticsSection file={file} icon="motion" title="Flou de mouvement (RSMB)" toggle="mblurOn" active={s.mblurAmount > 0}
-      tip="Comme RSMB : le mouvement de chaque pixel est mesuré entre les images voisines (flux optique), puis l’image est floutée le long de ces vecteurs, comme avec un obturateur plus lent.">
-      {file.type === 'image' && <p className="effect-explainer">Ce flou mesure le mouvement entre deux images successives : il s’applique aux vidéos, pas aux photos.</p>}
+      tip="Floute l’image le long du mouvement mesuré entre deux images, comme un obturateur plus lent.">
+      {file.type === 'image' && <p className="effect-explainer">Effet réservé aux vidéos.</p>}
       <div className="effect-presets" role="group" aria-label="Préréglages du flou de mouvement">
         {presets.map(([label, values]) => <button type="button" key={label} className="chip" onClick={() => { actions.setSettings(values); actions.commit(); }}>{label}</button>)}
       </div>
       <Adjust file={file} k="mblurAmount" label="Quantité de flou" min={0} max={200} />
-      <p className="control-tip mblur-shutter">Obturateur équivalent : {Math.round((s.mblurAmount / 100) * 360)}° · 100 = image entière (360°)</p>
+      <p className="control-tip mblur-shutter">Obturateur : {Math.round((s.mblurAmount / 100) * 360)}°</p>
       <Adjust file={file} k="mblurQuality" label="Qualité du flou (échantillons)" min={0} max={100} />
       <Adjust file={file} k="mblurPrecision" label="Précision des vecteurs" min={0} max={100} />
       <Adjust file={file} k="mblurSmoothness" label="Lissage des vecteurs" min={0} max={100} />
       <Adjust file={file} k="mblurMaxDisplacement" label="Déplacement maximal" min={0} max={100} />
       <Adjust file={file} k="mblurThreshold" label="Seuil de mouvement" min={0} max={100} />
       <Adjust file={file} k="mblurSeparation" label="Séparation premier plan / fond" min={0} max={100} />
-      <Check id="show-vectors" checked={showVectors} label="Afficher les vecteurs de mouvement (aperçu)" onChange={(v) => setState({ showVectors: v })} />
-      <p className="control-tip">Précision et déplacement règlent l’analyse ; lissage et séparation évitent les bavures sur les contours. Couleur des vecteurs = direction, intensité = vitesse.</p>
+      <Check id="show-vectors" checked={showVectors} label="Afficher les vecteurs" title="Aperçu seulement. Couleur : direction ; intensité : vitesse." onChange={(v) => setState({ showVectors: v })} />
     </OpticsSection>
   );
 }
@@ -215,7 +209,6 @@ function Optics({ file }: { file: MediaFile }) {
   const s = file.settings;
   return (
     <>
-      <p className="control-tip">Des effets d’objectif inspirés de Magic Bullet Looks, appliqués à l’aperçu et à l’export. L’œil affiche ou masque chaque effet.</p>
       <MotionBlur file={file} />
       <div className="control-divider" />
       <OpticsSection file={file} icon="haze" title="Haze / Flare" toggle="hazeOn" tip="Un voile lumineux venu d’une source hors champ : il adoucit le contraste et colore la lumière." active={s.hazeAmount > 0}>
@@ -264,21 +257,8 @@ function Crop({ file }: { file: MediaFile }) {
         <button className="button secondary" id="flip-horizontal" aria-pressed={file.settings.flipHorizontal >= 0.5} onClick={() => { actions.setSetting('flipHorizontal', file.settings.flipHorizontal >= 0.5 ? 0 : 1); actions.commit(); }}><Icon name="flip-horizontal" /> Miroir H</button>
         <button className="button secondary" id="flip-vertical" aria-pressed={file.settings.flipVertical >= 0.5} onClick={() => { actions.setSetting('flipVertical', file.settings.flipVertical >= 0.5 ? 0 : 1); actions.commit(); }}><Icon name="flip-vertical" /> Miroir V</button>
       </div>
-      <p className="control-tip">Le recadrage conserve les proportions. Le zoom de consultation ne modifie pas le fichier exporté.</p>
-      {g && <div className="effect-explainer" id="crop-size">Sortie : {g.width} × {g.height} px · Rotation : {file.rotation * 90}°</div>}
+      {g && <div className="effect-explainer" id="crop-size">{g.width} × {g.height} px</div>}
     </>
-  );
-}
-
-function Histogram() {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => { attachHistogram(ref.current); drawHistogram(); return () => attachHistogram(null); }, []);
-  return (
-    <section className="histogram-panel">
-      <div><span>HISTOGRAMME RVB</span><span className="live-dot" /></div>
-      <canvas id="histogram" ref={ref} width={560} height={130} role="img" aria-label="Histogramme des couleurs de l’image" />
-      <div className="histogram-scale"><span>0</span><span>64</span><span>128</span><span>192</span><span>255</span></div>
-    </section>
   );
 }
 
@@ -329,11 +309,9 @@ export function ControlsPanel() {
           <Adjust file={file} k="redGain" label="Gain rouge" /><Adjust file={file} k="greenGain" label="Gain vert" /><Adjust file={file} k="blueGain" label="Gain bleu" />
         </>}
         {tab === 'mixer' && <>
-          <p className="control-tip">Ajustez une plage de couleur sans modifier les autres.</p>
           <div className="hsl-bands" role="group" aria-label="Plages de couleur">
             {hslBands.map((b) => <button key={b.id} className="hsl-band" data-hsl-band={b.id} style={{ ['--swatch' as string]: b.color }} aria-label={b.name} title={b.name} aria-pressed={band.id === b.id} onClick={() => setState({ hslBand: b.id })} />)}
           </div>
-          <p className="control-tip">{band.name}</p>
           <Adjust file={file} k={`hsl${band.id}H`} label={`Teinte des ${band.name.toLowerCase()}`} min={-45} max={45} />
           <Adjust file={file} k={`hsl${band.id}S`} label={`Saturation des ${band.name.toLowerCase()}`} />
           <Adjust file={file} k={`hsl${band.id}L`} label={`Luminance des ${band.name.toLowerCase()}`} />
@@ -366,13 +344,12 @@ export function ControlsPanel() {
           {file.lut ? (
             <div className="lut-name"><Icon name="file-image" /><span>{file.lutName}</span><button className="icon-button" id="remove-lut" aria-label="Retirer la LUT" onClick={actions.removeLut}><Icon name="x" /></button></div>
           ) : (
-            <div className="lut-box"><Icon name="upload" /><strong>LUT 3D ou correction</strong><p>Importez un fichier .cube ou .lumilook. Un .cube exporté par LumiLooks restaure tous vos réglages.</p>
+            <div className="lut-box"><Icon name="upload" /><strong>LUT 3D ou correction</strong><p>.cube ou .lumilook</p>
               <button className="button secondary" onClick={() => actions.attempt(actions.importCorrection)}><Icon name="upload" /> Importer…</button></div>
           )}
         </>}
         {tab === 'crop' && <Crop file={file} />}
       </div>
-      <Histogram />
     </aside>
   );
 }

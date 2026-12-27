@@ -88,6 +88,9 @@ jobs:
             windows-x64)
               cp "$(ls "$BUNDLE"/nsis/*.exe | head -n1)" "release/LumiLooks-$VERSION-Setup.exe" ;;
             macos)
+              # The archives below are what the installed applications download to update themselves.
+              COPYFILE_DISABLE=1 tar -czf "release/LumiLooks-$VERSION-macos-arm64.app.tar.gz" -C "$BUNDLE/macos" LumiLooks.app
+              COPYFILE_DISABLE=1 tar -czf "release/LumiLooks-$VERSION-macos-x64.app.tar.gz" -C "src-tauri/target/${{ matrix.target2 }}/release/bundle/macos" LumiLooks.app
               ditto -c -k --sequesterRsrc --keepParent "$BUNDLE/macos/LumiLooks.app" "release/LumiLooks-$VERSION-macos-arm64.zip"
               ditto -c -k --sequesterRsrc --keepParent "src-tauri/target/${{ matrix.target2 }}/release/bundle/macos/LumiLooks.app" "release/LumiLooks-$VERSION-macos-x64.zip" ;;
             linux-x64)
@@ -129,6 +132,8 @@ jobs:
             - **Windows x64** : `LumiLooks-*-Setup.exe`
             - **macOS Apple Silicon / Intel** (macOS 13+) : `LumiLooks-*-macos-arm64.zip` / `LumiLooks-*-macos-x64.zip` — préversions signées ad hoc, non notarisées. Décompressez puis glissez LumiLooks.app dans Applications.
             - **Linux** : `lumilooks_*_amd64.deb` (Debian / Ubuntu) ou `LumiLooks-*-linux-x86_64.AppImage` (portable)
+
+            Une application déjà installée (2.2.0 ou plus récente) propose elle-même cette version ; les fichiers `.app.tar.gz` servent à cette mise à jour.
 
             Empreintes SHA-512 : `SHA512SUMS.txt`.
           files: release/*

@@ -53,7 +53,7 @@ export function FfmpegDialog() {
       {phase.kind === 'installing' && (
         <>
           <div className="dialog-heading"><div><h2>Préparation de la vidéo</h2></div></div>
-          <p>LumiLooks installe FFmpeg, le moteur qui lit et exporte vos vidéos. Cette étape n’a lieu qu’une seule fois. Vos photos restent utilisables pendant ce temps.</p>
+          <p>FFmpeg lit et exporte vos vidéos. Cette installation n’a lieu qu’une fois.</p>
           <div className="export-progress" id="ffmpeg-progress">
             <div><span>Installation de FFmpeg</span><b>{phase.percent} %</b></div>
             <Progress value={phase.percent} label="Progression de l’installation de FFmpeg" />

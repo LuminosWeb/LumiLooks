@@ -1,7 +1,7 @@
 {
   "name": "lumilooks",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "description": "Studio de looks et d’étalonnage photo et vidéo par LuminosWeb",
   "author": "LuminosWeb",
@@ -36,6 +36,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "icons": "node scripts/build-icons.mjs",
     "ffmpeg": "node scripts/fetch-ffmpeg.mjs",
+    "release:updates": "node scripts/release-updates.mjs",
     "e2e:tauri": "python3 e2e/tauri_e2e.py"
   },
   "repository": {

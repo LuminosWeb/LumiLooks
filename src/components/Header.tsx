@@ -6,7 +6,7 @@ import * as actions from '../state/actions';
 import * as platform from '../lib/platform';
 import { zoomFit } from '../engine/engine';
 import { showExport } from './exportController';
-import { showBatchExport } from './BatchExportDialog';
+import { checkForUpdate, installUpdate, useUpdates, watchUpdates } from '../state/updates';
 
 type MenuItem = { kind: 'item'; id: string; label: string; icon?: IconName; shortcut?: string; action: () => void; disabled?: boolean; hidden?: boolean }
   | { kind: 'check'; id: string; label: string; checked: boolean; action: () => void; role?: 'menuitemcheckbox' | 'menuitemradio' }
@@ -64,6 +64,17 @@ function MenuPanel({ items, style, onClose, label, id, autoFocus }: { items: Men
   );
 }
 
+function UpdateButton() {
+  const { version, phase, percent } = useUpdates();
+  if (!version) return null;
+  const busy = phase !== 'idle', label = !busy ? `Installer la version ${version}` : phase === 'waiting' ? 'La mise à jour s’installera à la fin de l’opération en cours' : 'Téléchargement de la mise à jour';
+  return (
+    <button type="button" className="update-button" id="app-update" disabled={busy} title={label} aria-label={label} onClick={() => installUpdate()}>
+      <Icon name="download" />{busy ? (percent === null ? '…' : `${percent} %`) : 'Mettre à jour'}
+    </button>
+  );
+}
+
 export function Header() {
   const projectName = useStore((s) => s.projectName), dirty = useStore((s) => s.dirty), theme = useStore((s) => s.theme);
   const chainVisible = useStore((s) => s.chainVisible), workspace = useStore((s) => s.workspace), hasMedia = useStore((s) => s.files.length > 0);
@@ -72,6 +83,7 @@ export function Header() {
   const [maximized, setMaximized] = useState(false);
   const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  useEffect(watchUpdates, []);
   useEffect(() => {
     if (!platform.isTauri) return;
     let unlisten: (() => void) | undefined;
@@ -121,8 +133,8 @@ export function Header() {
     { kind: 'item', id: 'export-cube-menu', label: 'Exporter la correction (.cube)…', icon: 'download', action: () => actions.attempt(() => actions.exportCorrection('cube')), disabled: !hasMedia },
     { kind: 'item', id: 'export-lumilook-menu', label: 'Exporter la correction (.lumilook)…', icon: 'file', action: () => actions.attempt(() => actions.exportCorrection('lumilook')), disabled: !hasMedia },
     { kind: 'rule' },
-    { kind: 'item', id: 'export', label: 'Exporter le média…', icon: 'export', shortcut: 'Ctrl E', action: showExport, disabled: !hasMedia },
-    { kind: 'item', id: 'export-batch', label: 'Exporter plusieurs médias…', icon: 'layers', shortcut: 'Ctrl Maj E', action: showBatchExport, disabled: !hasMedia },
+    { kind: 'item', id: 'export', label: 'Exporter…', icon: 'export', shortcut: 'Ctrl E', action: () => showExport(), disabled: !hasMedia },
+    { kind: 'item', id: 'export-batch', label: 'Tout exporter…', icon: 'layers', shortcut: 'Ctrl Maj E', action: () => showExport(true), disabled: !hasMedia },
     { kind: 'rule' },
     { kind: 'item', id: 'quit-app', label: 'Quitter', icon: 'x', shortcut: 'Alt F4', action: async () => (await platform.appWindow()).close(), hidden: !platform.isTauri },
   ];
@@ -138,6 +150,7 @@ export function Header() {
     { kind: 'item', id: 'reset-view', label: 'Adapter l’aperçu à la fenêtre', icon: 'fit', action: zoomFit, disabled: !hasMedia },
     { kind: 'rule' },
     { kind: 'item', id: 'reset-menu', label: 'Réinitialiser les réglages', icon: 'reset', action: actions.resetAll, disabled: !hasMedia },
+    { kind: 'item', id: 'check-update', label: 'Rechercher une mise à jour', icon: 'download', action: () => checkForUpdate(false), hidden: !platform.isTauri },
     { kind: 'item', id: 'show-help', label: 'Aide et raccourcis', icon: 'help', shortcut: '?', action: () => setState({ dialog: 'help' }) },
   ];
 
@@ -177,12 +190,9 @@ export function Header() {
       </button>
       <nav className="workspace-tabs" aria-label="Espace de travail" data-tauri-drag-region>
         <button id="grade-tab" className={workspace === 'grade' ? 'active' : ''} aria-pressed={workspace === 'grade'} onClick={() => actions.setWorkspace('grade')}><Icon name="sliders" /> Étalonnage</button>
-        <button id="edit-tab" className={workspace === 'edit' ? 'active' : ''} aria-pressed={workspace === 'edit'} disabled={activeType !== 'video'} title={activeType === 'video' ? 'Découpe, vitesse et audio' : 'Importez une vidéo pour la monter'} onClick={() => actions.setWorkspace('edit')}><Icon name="clapperboard" /> Montage</button>
+        <button id="edit-tab" className={workspace === 'edit' ? 'active' : ''} aria-pressed={workspace === 'edit'} disabled={activeType !== 'video'} title={activeType === 'video' ? 'Découpe et audio' : 'Importez une vidéo pour la monter'} onClick={() => actions.setWorkspace('edit')}><Icon name="clapperboard" /> Montage</button>
       </nav>
-      <a className="website-logo" data-luminos-link href={platform.WEBSITE_URL} target="_blank" rel="noopener noreferrer" aria-label="Visiter le site LuminosWeb" title="Visiter luminosweb.com" draggable={false}
-        onClick={(e) => { e.preventDefault(); actions.attempt(() => platform.openWebsite()); }}>
-        <img src="/assets/icon.png" alt="LuminosWeb" draggable={false} />
-      </a>
+      <UpdateButton />
       {platform.isTauri && (
         <div className="window-buttons">
           <button data-window="minimize" aria-label="Réduire" onClick={() => windowAction('minimize')}><Icon name="minus" /></button>

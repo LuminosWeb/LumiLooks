@@ -178,6 +178,12 @@ pub fn media_server(server: State<'_, MediaServer>) -> MediaServerInfo {
 }
 
 pub fn start_server(app: AppHandle) -> std::io::Result<MediaServer> {
+    let (port, token) = listen(app, serve_connection)?;
+    Ok(MediaServer { port, token })
+}
+
+/// Opens a private server on a free port of 127.0.0.1. Each connection runs `serve` on its own thread.
+pub fn listen(app: AppHandle, serve: fn(std::net::TcpStream, &AppHandle, &str) -> std::io::Result<()>) -> std::io::Result<(u16, String)> {
     let listener = std::net::TcpListener::bind(("127.0.0.1", 0))?;
     let port = listener.local_addr()?.port();
     let token = uuid::Uuid::new_v4().simple().to_string();
@@ -187,21 +193,22 @@ pub fn start_server(app: AppHandle) -> std::io::Result<MediaServer> {
             let app = app.clone();
             let secret = secret.clone();
             std::thread::spawn(move || {
-                let _ = serve_connection(stream, &app, &secret);
+                let _ = serve(stream, &app, &secret);
             });
         }
     });
-    Ok(MediaServer { port, token })
+    Ok((port, token))
 }
 
-struct HttpRequest {
-    method: String,
-    path: String,
+pub struct HttpRequest {
+    pub method: String,
+    pub path: String,
     range: Option<String>,
-    close: bool,
+    pub length: usize,
+    pub close: bool,
 }
 
-fn read_request(reader: &mut impl std::io::BufRead) -> std::io::Result<Option<HttpRequest>> {
+pub fn read_request(reader: &mut impl std::io::BufRead) -> std::io::Result<Option<HttpRequest>> {
     let mut line = String::new();
     if reader.read_line(&mut line)? == 0 {
         return Ok(None);
@@ -211,6 +218,7 @@ fn read_request(reader: &mut impl std::io::BufRead) -> std::io::Result<Option<Ht
     let path = parts.next().unwrap_or("/").to_string();
     let http10 = parts.next().map(|v| v.eq_ignore_ascii_case("HTTP/1.0")).unwrap_or(false);
     let mut range = None;
+    let mut length = 0;
     let mut close = http10;
     loop {
         let mut header = String::new();
@@ -225,16 +233,17 @@ fn read_request(reader: &mut impl std::io::BufRead) -> std::io::Result<Option<Ht
             let value = value.trim();
             match name.trim().to_ascii_lowercase().as_str() {
                 "range" => range = Some(value.to_string()),
+                "content-length" => length = value.parse().unwrap_or(0),
                 "connection" => close = value.eq_ignore_ascii_case("close"),
                 _ => {}
             }
         }
     }
-    Ok(Some(HttpRequest { method, path, range, close }))
+    Ok(Some(HttpRequest { method, path, range, length, close }))
 }
 
-fn write_head(out: &mut impl Write, status: &str, headers: &[(&str, String)], close: bool) -> std::io::Result<()> {
-    let mut head = format!("HTTP/1.1 {status}\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, HEAD, OPTIONS\r\nAccess-Control-Allow-Headers: Range\r\nAccess-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges\r\nCache-Control: no-store\r\nConnection: {}\r\n", if close { "close" } else { "keep-alive" });
+pub fn write_head(out: &mut impl Write, status: &str, headers: &[(&str, String)], close: bool) -> std::io::Result<()> {
+    let mut head = format!("HTTP/1.1 {status}\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, HEAD, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Range\r\nAccess-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges\r\nCache-Control: no-store\r\nConnection: {}\r\n", if close { "close" } else { "keep-alive" });
     for (name, value) in headers {
         head.push_str(&format!("{name}: {value}\r\n"));
     }

@@ -6,6 +6,8 @@ mod ffmpeg_install;
 mod files;
 mod media;
 mod pdf;
+mod shared_memory;
+mod updates;
 
 use serde::Serialize;
 use tauri::Manager;
@@ -31,12 +33,16 @@ pub fn run() {
         .manage(media::MediaRegistry::default())
         .manage(export::ExportState::default())
         .manage(encoders::EncoderCache::default())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Updates::default())
         .setup(|app| {
             if let Ok(dir) = app.path().app_local_data_dir() {
                 ffmpeg_install::set_data_dir(dir);
             }
             let server = media::start_server(app.handle().clone())?;
             app.manage(server);
+            let exports = export::start_server(app.handle().clone())?;
+            app.manage(exports);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -58,6 +64,9 @@ pub fn run() {
             export::export_write_frame,
             export::export_finish,
             export::export_cancel,
+            updates::check_app_update,
+            updates::download_app_update,
+            updates::install_app_update,
         ])
         .run(tauri::generate_context!())
         .expect("LumiLooks n’a pas pu démarrer");

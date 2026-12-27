@@ -788,7 +788,7 @@ document.querySelectorAll("[data-autoplay-clip]").forEach(v => clipWatcher.watch
   reducedMotion.addEventListener("change", syncPlayback);
 })();
 
-/* ---------- Nouveautés 2.1 : Avant / Après ou vecteurs du flou de mouvement ---------- */
+/* ---------- Flou de mouvement : Avant / Après ou vecteurs du flou de mouvement ---------- */
 (function motionDemo() {
   const demo = document.querySelector("[data-motion-demo]");
   if (!demo) return;

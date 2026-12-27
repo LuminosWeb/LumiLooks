@@ -1,6 +1,6 @@
 # Site lumilooks.luminosweb.com
 
-Site statique de présentation de LumiLooks (HTML, CSS et JavaScript, sans étape de build). Version du site : 2.1.0.
+Site statique de présentation de LumiLooks (HTML, CSS et JavaScript, sans étape de build). Version du site : 2.2.0.
 
 ## Mise en ligne
 
@@ -16,9 +16,10 @@ Le serveur doit accepter les fichiers de plus de 100 Mo (AppImage ≈ 191 Mo). L
 
 - Thème clair par défaut, thème sombre au choix (mémorisé dans le navigateur).
 - Hero vidéo : une ville au crépuscule réétalonnée en continu par une tête de lecture violette (Golden hour, Midnight violet, Anamorphic night, original).
-- **Nouveau dans la 2.1** : flou de mouvement façon RSMB (bascule Avant / Après ↔ vecteurs de mouvement), export de plusieurs médias, onglet « Mes looks » et cercle de balance des blancs, autres améliorations. Captures dans `assets/new/`, en thème sombre et clair.
+- **Nouveau dans la 2.2** : export par la carte graphique avec des réglages propres à chaque média, chaîne d’effets redessinée, mise à jour depuis l’application. Captures dans `assets/new/`, en thème sombre et clair.
 - En pratique : cinq démonstrations filmées dans l’application (look, intensité et Avant / Après, courbes, montage vidéo, export), `assets/clips/`.
 - Effets visuels : rendus du moteur (`assets/effects/`) et démonstration de l’onglet Effets.
+- Flou de mouvement façon RSMB : bascule Avant / Après ↔ vecteurs de mouvement.
 - Espace de travail : panneaux repliables (`assets/panels/`) et passage clair / sombre.
 - Démo en ligne : le moteur couleur (`lumi-engine.js`) étalonne une photo ou une vidéo dans le navigateur, sans envoi.
 - Pellicule des looks, film de présentation lu depuis le CDN LuminosWeb, téléchargements, FAQ.

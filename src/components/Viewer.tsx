@@ -87,7 +87,7 @@ export function Viewer() {
           <div className="media-heading">
             <Icon name={file.type === 'video' ? 'clapperboard' : 'image'} />
             <span id="media-name">{file.name}</span>
-            <span id="dimensions" className="source-dimensions" aria-label="Dimensions d’origine" title={`Dimensions d’origine : ${file.width} × ${file.height} pixels`}>{file.width ? `${file.width} × ${file.height}` : '—'}</span>
+            <span id="dimensions" className="source-dimensions" aria-label="Dimensions d’origine" title={`Dimensions d’origine : ${file.width} × ${file.height} pixels`}>{file.width ? `${file.width} × ${file.height}` : '—'}{file.video?.fps ? ` · ${(Math.round(file.video.fps * 100) / 100).toLocaleString('fr-FR')} ips` : ''}</span>
           </div>
           <div className="viewer-actions">
             <button className="icon-button" id="undo" aria-label="Annuler" title="Annuler · Ctrl Z" disabled={!undo.canUndo} onClick={() => engine.undoRedo(-1)}><Icon name="undo" /></button>
@@ -120,12 +120,11 @@ export function Viewer() {
               onClick={(e) => { e.preventDefault(); import('../lib/platform').then((p) => p.openWebsite(p.DOWNLOAD_URL)); }}>
               <img src="/assets/lumilooks-logo.png" alt="LumiLooks" width={144} height={144} draggable={false} />
             </a>
-            <h2>Donnez une couleur à vos idées.</h2>
-            <p>Glissez une photo ou une vidéo pour commencer.</p>
+            <h2>Glissez une photo ou une vidéo</h2>
             <button className="button primary" id="empty-import" onClick={() => actions.attempt(actions.importMedia)}><Icon name="plus" /> Importer un média</button>
           </div>
         )}
-        <div className="drop-overlay"><Icon name="download" /><h2>Déposez vos images et vidéos</h2><p>JPG, PNG, WebP · MP4, MOV, WebM, MKV</p></div>
+        <div className="drop-overlay"><Icon name="download" /><h2>Déposez vos médias</h2></div>
         {hasMedia && bypass && <span className="original-label" id="original-label">ORIGINAL</span>}
         {hasMedia && !fullscreen && (
           <div className="zoom-control" role="group" aria-label="Zoom de l’aperçu">
@@ -139,7 +138,6 @@ export function Viewer() {
       </div>
       {file?.type === 'video' && !fullscreen && (
         <div className="viewer-bottom" id="viewer-bottom">
-          <div className="viewer-meta"><span className="live-dot" /><span>sRGB · {file.video?.fps ? `${Math.round(file.video.fps * 100) / 100} ips` : 'vidéo'}</span></div>
           <div className="playback">
             <button className="icon-button" id="step-back" aria-label="Image précédente" onClick={() => engine.stepFrame(-1)}><Icon name="skip-back" /></button>
             <button className="play-button" id="play" aria-label={playing ? 'Mettre en pause' : 'Lire la vidéo'} onClick={() => actions.attempt(engine.playPause)}><Icon name={playing ? 'pause' : 'play'} /></button>

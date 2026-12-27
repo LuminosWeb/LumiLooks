@@ -1,7 +1,7 @@
 import { Icon } from './ui/Icon';
 import { setState, useStore, writeStored } from '../state/store';
 import * as actions from '../state/actions';
-import { showBatchExport } from './BatchExportDialog';
+import { showExport } from './exportController';
 
 export function MediaStrip() {
   const files = useStore((s) => s.files), activeId = useStore((s) => s.activeId), thumbs = useStore((s) => s.fileThumbs), collapsed = useStore((s) => s.mediaCollapsed);
@@ -28,9 +28,9 @@ export function MediaStrip() {
           ))}
         </div>
       )}
-      {collapsed && <div className="media-list-collapsed">{files.length} média{files.length > 1 ? 's' : ''} dans le projet</div>}
+      {collapsed && <span className="media-list-collapsed" />}
       <div className="strip-actions">
-        {files.length > 1 && <button className="strip-batch" id="batch-export" title="Exporter plusieurs médias · Ctrl Maj E" onClick={showBatchExport}><Icon name="export" /><span>Tout exporter</span></button>}
+        {files.length > 1 && <button className="strip-batch" id="batch-export" title="Tout exporter · Ctrl Maj E" onClick={() => showExport(true)}><Icon name="export" /><span>Tout exporter</span></button>}
         <button className="add-media" id="add-media" aria-label="Ajouter des médias" title="Ajouter des médias" onClick={() => actions.attempt(actions.importMedia)}><Icon name="plus" /></button>
       </div>
     </section>

@@ -1,16 +1,20 @@
-//! Video export. FFmpeg decodes RGBA frames, the webview grades each frame with WebGL (same renderer as the
-//! preview), then FFmpeg encodes them with the chosen CPU or GPU encoder and target bitrate.
-use crate::encoders::{cpu_encoder, encoder_settings, validate, EncoderCache, EngineInfo, QUALITIES};
+//! Video export. FFmpeg decodes NV12 frames (on the GPU when a GPU encoder is used), the webview grades each frame
+//! with WebGL (same renderer as the preview) and packs it back to NV12, then FFmpeg encodes it.
+//! On Windows the frames sit in memory shared with the webview; elsewhere they travel over a private HTTP server on
+//! 127.0.0.1. Both skip the IPC bridge, far too slow for video, which remains as a last resort.
+use crate::encoders::{cpu_encoder, decoder_args, encoder_settings, frame_rate, requested_bitrate, validate, EncoderCache, EngineInfo};
 use crate::ffmpeg::{command, probe_video};
 use crate::files::with_extension;
-use crate::media::{extension, MediaRegistry, VIDEO_EXT};
+use crate::shared_memory::SharedMemory;
+use crate::media::{extension, listen, read_request, write_head, MediaRegistry, VIDEO_EXT};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::{sync_channel, Receiver};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
+use std::time::Duration;
 use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, Manager, State};
 
@@ -111,7 +115,7 @@ pub struct ExportOptions {
     pub rotation: u32,
     pub aspect: String,
     pub resolution: String,
-    pub fps: u32,
+    pub fps: f64,
     pub quality: String,
     pub format: String,
     pub encoder: String,
@@ -127,21 +131,189 @@ pub struct ExportInfo {
     pub source_height: u32,
     pub crop: [f64; 2],
     pub total: u64,
-    pub fps: u32,
+    pub fps: f64,
     pub engine: EngineInfo,
+    /// YUV matrix of the decoded frames, and the one expected by the encoder.
+    pub matrix: String,
+    pub output_matrix: String,
+    /// Base URL of the frame server.
+    pub transport: String,
+    pub shared: Option<SharedFrames>,
+}
+
+/// Frames in shared memory: `input_slots` decoded frames, followed by `output_slots` rendered ones.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SharedFrames {
+    pub id: String,
+    pub input_slots: usize,
+    pub output_slots: usize,
+    /// Bytes from one slot to the next.
+    pub input_stride: usize,
+    pub output_stride: usize,
+    pub input_bytes: usize,
+    pub output_bytes: usize,
+}
+
+/// Decoded frames kept ahead of the renderer.
+const PREFETCH: usize = 4;
+const TICK: Duration = Duration::from_millis(200);
+
+/// Decoded frames, handed out by index because the webview requests several of them at once.
+#[derive(Default)]
+struct FrameQueue {
+    state: Mutex<QueueState>,
+    changed: Condvar,
+}
+
+#[derive(Default)]
+struct QueueState {
+    frames: BTreeMap<u64, Vec<u8>>,
+    next: u64,
+    ended: bool,
+}
+
+impl FrameQueue {
+    /// Waits for a free slot. Returns false once the export is closed.
+    fn push(&self, frame: Vec<u8>, closed: &AtomicBool) -> bool {
+        let Ok(mut state) = self.state.lock() else { return false };
+        while state.frames.len() >= PREFETCH && !closed.load(Ordering::SeqCst) {
+            state = match self.changed.wait_timeout(state, TICK) {
+                Ok((state, _)) => state,
+                Err(_) => return false,
+            };
+        }
+        if closed.load(Ordering::SeqCst) {
+            return false;
+        }
+        let index = state.next;
+        state.frames.insert(index, frame);
+        state.next += 1;
+        self.changed.notify_all();
+        true
+    }
+    fn end(&self) {
+        if let Ok(mut state) = self.state.lock() {
+            state.ended = true;
+        }
+        self.changed.notify_all();
+    }
+    /// Frame `index`, or `None` after the last one.
+    fn take(&self, index: u64, closed: &AtomicBool) -> Option<Vec<u8>> {
+        let mut state = self.state.lock().ok()?;
+        loop {
+            if let Some(frame) = state.frames.remove(&index) {
+                self.changed.notify_all();
+                return Some(frame);
+            }
+            if state.ended || index < state.next || closed.load(Ordering::SeqCst) {
+                return None;
+            }
+            state = self.changed.wait_timeout(state, TICK).ok()?.0;
+        }
+    }
+}
+
+/// Encoder input. Rendered frames may arrive out of order: each one waits for its turn.
+struct FrameWriter {
+    state: Mutex<WriterState>,
+    changed: Condvar,
+}
+
+struct WriterState {
+    stdin: Option<Box<dyn Write + Send>>,
+    next: u64,
+}
+
+impl FrameWriter {
+    fn new(stdin: impl Write + Send + 'static) -> Self {
+        Self { state: Mutex::new(WriterState { stdin: Some(Box::new(stdin)), next: 0 }), changed: Condvar::new() }
+    }
+    fn write(&self, index: u64, frame: &[u8], closed: &AtomicBool) -> Result<u64, String> {
+        const ENDED: &str = "L’encodage est terminé.";
+        let mut state = self.state.lock().map_err(|e| e.to_string())?;
+        while state.stdin.is_some() && index > state.next && !closed.load(Ordering::SeqCst) {
+            state = self.changed.wait_timeout(state, TICK).map_err(|e| e.to_string())?.0;
+        }
+        if index != state.next || closed.load(Ordering::SeqCst) {
+            return Err(ENDED.into());
+        }
+        let written = state.stdin.as_mut().ok_or(ENDED)?.write_all(frame);
+        if written.is_err() {
+            state.stdin = None;
+        } else {
+            state.next += 1;
+        }
+        self.changed.notify_all();
+        written.map(|_| index + 1).map_err(|_| "L’encodage s’est arrêté.".to_string())
+    }
+    fn close(&self) {
+        if let Ok(mut state) = self.state.lock() {
+            state.stdin = None;
+        }
+        self.changed.notify_all();
+    }
+}
+
+/// Removes the padding WebGL adds at the end of each row (rows are read back in groups of four bytes).
+fn strip_rows(frame: &mut [u8], stride: usize, width: usize) -> &[u8] {
+    if stride == width {
+        return frame;
+    }
+    let rows = frame.len() / stride;
+    for y in 1..rows {
+        frame.copy_within(y * stride..y * stride + width, y * width);
+    }
+    &frame[..rows * width]
 }
 
 struct Job {
     decoder: Mutex<Child>,
     encoder: Mutex<Child>,
-    stdin: Mutex<Option<ChildStdin>>,
-    frames_rx: Mutex<Receiver<Vec<u8>>>,
-    frame_bytes: usize,
+    decoded: Arc<FrameQueue>,
+    shared: Option<(SharedMemory, SharedFrames)>,
+    rendered: FrameWriter,
+    width: usize,
+    height: usize,
     frames: AtomicU64,
     errors: Arc<Mutex<String>>,
     reader_failed: Arc<AtomicBool>,
+    closed: Arc<AtomicBool>,
     temp: PathBuf,
     output: PathBuf,
+}
+
+impl Job {
+    fn read(&self, index: u64) -> Vec<u8> {
+        self.decoded.take(index, &self.closed).unwrap_or_default()
+    }
+    /// Copies a decoded frame to a shared slot. Returns an empty buffer when the clip is finished.
+    fn read_to_slot(&self, index: u64, slot: usize) -> Result<Vec<u8>, String> {
+        let (memory, layout) = self.shared.as_ref().filter(|(_, layout)| slot < layout.input_slots).ok_or("Mémoire partagée indisponible.")?;
+        let Some(frame) = self.decoded.take(index, &self.closed) else { return Ok(Vec::new()) };
+        // The page only asks for a slot once it has finished with the previous frame it held.
+        let target = unsafe { memory.slot(slot * layout.input_stride, layout.input_bytes) }.ok_or("Mémoire partagée indisponible.")?;
+        target.copy_from_slice(&frame);
+        Ok(vec![1])
+    }
+    /// Encodes the rendered frame that the page left in a shared slot.
+    fn write_from_slot(&self, index: u64, slot: usize) -> Result<u64, String> {
+        let (memory, layout) = self.shared.as_ref().filter(|(_, layout)| slot < layout.output_slots).ok_or("Mémoire partagée indisponible.")?;
+        // The page leaves the slot alone until this request is answered.
+        let frame = unsafe { memory.slot(layout.input_slots * layout.input_stride + slot * layout.output_stride, layout.output_bytes) }.ok_or("Mémoire partagée indisponible.")?;
+        self.write(index, frame)
+    }
+    /// Feeds one NV12 frame, whose rows are padded to a multiple of four bytes, to the encoder.
+    fn write(&self, index: u64, frame: &mut [u8]) -> Result<u64, String> {
+        let stride = self.width.div_ceil(4) * 4;
+        if frame.len() != stride * self.height * 3 / 2 {
+            return Err("Dimensions de rendu incohérentes.".into());
+        }
+        let frame = strip_rows(frame, stride, self.width);
+        let written = self.rendered.write(index, frame, &self.closed).map_err(|e| format!("{e} {}", self.errors.lock().map(|log| log.clone()).unwrap_or_default()).trim().to_string())?;
+        self.frames.fetch_max(written, Ordering::SeqCst);
+        Ok(written)
+    }
 }
 
 #[derive(Default)]
@@ -171,17 +343,15 @@ fn collect_stderr(child: &mut Child, errors: Arc<Mutex<String>>) {
 }
 
 fn clean(job: &Job) {
-    if let Ok(mut stdin) = job.stdin.lock() {
-        stdin.take();
+    // The processes go first: a frame being written would otherwise keep the encoder input locked.
+    job.closed.store(true, Ordering::SeqCst);
+    for child in [&job.decoder, &job.encoder] {
+        if let Ok(mut child) = child.lock() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
     }
-    if let Ok(mut d) = job.decoder.lock() {
-        let _ = d.kill();
-        let _ = d.wait();
-    }
-    if let Ok(mut e) = job.encoder.lock() {
-        let _ = e.kill();
-        let _ = e.wait();
-    }
+    job.rendered.close();
     let _ = std::fs::remove_file(&job.temp);
 }
 
@@ -211,7 +381,7 @@ pub struct DetectOptions {
     pub format: String,
     pub width: u32,
     pub height: u32,
-    pub fps: u32,
+    pub fps: f64,
 }
 
 #[tauri::command]
@@ -239,11 +409,11 @@ fn start_blocking(app: &AppHandle, opts: ExportOptions) -> Result<ExportInfo, St
     if !end.is_finite() || end <= start || end - start > 86_400.0 {
         return Err("Vérifiez les points d’entrée et de sortie.".into());
     }
-    let fps = if [24, 25, 30, 60].contains(&opts.fps) { opts.fps } else { 30 };
+    let (rate, fps) = frame_rate(if opts.fps.is_finite() { opts.fps.clamp(1.0, 240.0) } else { 30.0 });
     let rotation = if opts.rotation <= 3 { opts.rotation } else { 0 };
     let aspect = if ["original", "16:9", "9:16", "1:1", "4:5", "4:3"].contains(&opts.aspect.as_str()) { opts.aspect.as_str() } else { "original" };
-    let quality = if QUALITIES.contains(&opts.quality.as_str()) { opts.quality.as_str() } else { "high" };
-    let bitrate = opts.bitrate.clamp(300, 200_000);
+    let quality = opts.quality.as_str();
+    let bitrate = opts.bitrate.clamp(100, 400_000);
     let (width, height, crop) = export_geometry(source.width, source.height, rotation, aspect, &opts.resolution)?;
     validate(&opts.format, width, height, fps)?;
 
@@ -261,7 +431,7 @@ fn start_blocking(app: &AppHandle, opts: ExportOptions) -> Result<ExportInfo, St
     let engine = if opts.encoder == "gpu" {
         let (gpu, _) = app.state::<EncoderCache>().detect_gpu(&opts.format, width, height, fps);
         match gpu {
-            Some(name) => encoder_settings(&name, quality, bitrate)?,
+            Some(name) => encoder_settings(&name, quality, requested_bitrate(&name, bitrate, (end - start) / speed))?,
             None => {
                 let mut e = encoder_settings(cpu_encoder(&opts.format), quality, bitrate)?;
                 e.info.label = format!("{} (GPU indisponible)", e.info.label);
@@ -273,18 +443,24 @@ fn start_blocking(app: &AppHandle, opts: ExportOptions) -> Result<ExportInfo, St
     };
 
     let duration_out = (end - start) / speed;
-    let total = (duration_out * fps as f64).ceil().max(1.0) as u64;
-    let (sw, sh) = (source.width, source.height);
+    let total = (duration_out * fps).ceil().max(1.0) as u64;
+    // 4:2:0 frames need even dimensions.
+    let (sw, sh) = (source.width.next_multiple_of(2), source.height.next_multiple_of(2));
     let input_str = input.to_string_lossy().to_string();
-    let decode_args: Vec<String> = vec![
-        "-v".into(), "error".into(), "-ss".into(), start.to_string(), "-i".into(), input_str.clone(), "-map".into(), "0:V:0".into(),
+    let colors = if source.convert_colors { ":out_color_matrix=bt709:out_range=tv" } else { "" };
+    // WMV carries no color tag: players assume BT.601 below 720 lines.
+    let output_matrix = if opts.format == "wmv" && height < 720 { "bt601" } else { "bt709" };
+    let mut decode_args: Vec<String> = vec!["-v".into(), "error".into()];
+    decode_args.extend(decoder_args(&engine.info.name).iter().map(|s| s.to_string()));
+    decode_args.extend([
+        "-ss".into(), start.to_string(), "-i".into(), input_str.clone(), "-map".into(), "0:V:0".into(),
         "-t".into(), duration_out.to_string(), "-an".into(), "-vf".into(),
-        format!("{},scale={sw}:{sh},setsar=1,setpts=PTS/{speed},fps={fps}", crate::ffmpeg::DISPLAY_FILTER),
-        "-f".into(), "rawvideo".into(), "-pix_fmt".into(), "rgba".into(), "pipe:1".into(),
-    ];
+        format!("setpts=PTS/{speed},fps={rate},scale={sw}:{sh}{colors},setsar=1,format=nv12"),
+        "-f".into(), "rawvideo".into(), "-pix_fmt".into(), "nv12".into(), "pipe:1".into(),
+    ]);
     let mut encode_args: Vec<String> = vec![
-        "-v".into(), "error".into(), "-y".into(), "-f".into(), "rawvideo".into(), "-pix_fmt".into(), "rgba".into(),
-        "-s".into(), format!("{width}x{height}"), "-r".into(), fps.to_string(), "-i".into(), "pipe:0".into(),
+        "-v".into(), "error".into(), "-y".into(), "-f".into(), "rawvideo".into(), "-pix_fmt".into(), "nv12".into(),
+        "-s".into(), format!("{width}x{height}"), "-r".into(), rate.clone(), "-i".into(), "pipe:0".into(),
     ];
     let keep_audio = opts.audio && source.audio_stream.is_some();
     if keep_audio {
@@ -304,6 +480,9 @@ fn start_blocking(app: &AppHandle, opts: ExportOptions) -> Result<ExportInfo, St
         }
     }
     encode_args.extend(engine.args.iter().cloned());
+    if output_matrix == "bt709" {
+        encode_args.extend(["-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"].map(String::from));
+    }
     encode_args.extend(format.options.iter().map(|s| s.to_string()));
     encode_args.extend(["-t".into(), duration_out.to_string(), "-metadata:s:v:0".into(), "rotate=0".into(), "-f".into(), format.muxer.into(), temp.to_string_lossy().to_string()]);
 
@@ -318,77 +497,149 @@ fn start_blocking(app: &AppHandle, opts: ExportOptions) -> Result<ExportInfo, St
     let errors = Arc::new(Mutex::new(String::new()));
     collect_stderr(&mut decoder, errors.clone());
     collect_stderr(&mut encoder, errors.clone());
-    let frame_bytes = sw as usize * sh as usize * 4;
-    let (tx, rx) = sync_channel::<Vec<u8>>(3);
+    let frame_bytes = sw as usize * sh as usize * 3 / 2;
+    let decoded = Arc::new(FrameQueue::default());
     let reader_failed = Arc::new(AtomicBool::new(false));
+    let closed = Arc::new(AtomicBool::new(false));
     let mut stdout = decoder.stdout.take().ok_or("Sortie du décodeur indisponible.")?;
-    let failed = reader_failed.clone();
-    std::thread::spawn(move || loop {
-        let mut frame = vec![0u8; frame_bytes];
-        let mut filled = 0;
-        while filled < frame_bytes {
-            match stdout.read(&mut frame[filled..]) {
-                Ok(0) => break,
-                Ok(n) => filled += n,
-                Err(_) => {
-                    failed.store(true, Ordering::SeqCst);
-                    return;
+    let stdin: ChildStdin = encoder.stdin.take().ok_or("Entrée de l’encodeur indisponible.")?;
+    {
+        let (decoded, failed, closed) = (decoded.clone(), reader_failed.clone(), closed.clone());
+        std::thread::spawn(move || {
+            loop {
+                let mut frame = Vec::with_capacity(frame_bytes);
+                match (&mut stdout).take(frame_bytes as u64).read_to_end(&mut frame) {
+                    Ok(0) => break,
+                    Ok(n) if n == frame_bytes => {
+                        if !decoded.push(frame, &closed) {
+                            break;
+                        }
+                    }
+                    _ => {
+                        failed.store(true, Ordering::SeqCst);
+                        break;
+                    }
                 }
             }
-        }
-        if filled == 0 {
-            return;
-        }
-        if filled < frame_bytes {
-            failed.store(true, Ordering::SeqCst);
-            return;
-        }
-        if tx.send(frame).is_err() {
-            return;
-        }
-    });
-    let stdin = encoder.stdin.take();
+            decoded.end();
+        });
+    }
+    let shared = share_frames(app, frame_bytes, width.div_ceil(4) as usize * 4 * height as usize * 3 / 2);
+    let layout = shared.as_ref().map(|(_, layout)| layout.clone());
     let job = Arc::new(Job {
         decoder: Mutex::new(decoder),
         encoder: Mutex::new(encoder),
-        stdin: Mutex::new(stdin),
-        frames_rx: Mutex::new(rx),
-        frame_bytes: width as usize * height as usize * 4,
+        decoded,
+        shared,
+        rendered: FrameWriter::new(stdin),
+        width: width as usize,
+        height: height as usize,
         frames: AtomicU64::new(0),
         errors,
         reader_failed,
+        closed,
         temp,
         output,
     });
     *app.state::<ExportState>().job.lock().map_err(|e| e.to_string())? = Some(job);
-    Ok(ExportInfo { width, height, source_width: sw, source_height: sh, crop, total, fps, engine: engine.info })
+    let server = app.state::<ExportServer>();
+    Ok(ExportInfo {
+        width,
+        height,
+        source_width: sw,
+        source_height: sh,
+        crop,
+        total,
+        fps,
+        engine: engine.info,
+        matrix: source.matrix,
+        output_matrix: output_matrix.into(),
+        transport: format!("http://127.0.0.1:{}/{}/", server.port, server.token),
+        shared: layout,
+    })
 }
 
-/// Next decoded RGBA frame, or an empty buffer when the clip is finished.
+/// Memory for the frames in flight, when the webview can share it.
+fn share_frames(app: &AppHandle, input_bytes: usize, output_bytes: usize) -> Option<(SharedMemory, SharedFrames)> {
+    // Rendered frames spend a while on their way back from the graphics card: more of them must be in flight.
+    let (input_slots, output_slots) = (4, if output_bytes > 20_000_000 { 4 } else { 8 });
+    let layout = SharedFrames { id: uuid::Uuid::new_v4().to_string(), input_slots, output_slots, input_stride: input_bytes.next_multiple_of(4096), output_stride: output_bytes.next_multiple_of(4096), input_bytes, output_bytes };
+    let memory = SharedMemory::open(app, input_slots * layout.input_stride + output_slots * layout.output_stride, serde_json::json!({ "id": layout.id }).to_string())?;
+    Some((memory, layout))
+}
+
+/// Private server that carries the frames of the running export. It has its own port, because the webview only opens
+/// six connections per host and the media server already uses some of them.
+pub struct ExportServer {
+    port: u16,
+    token: String,
+}
+
+pub fn start_server(app: AppHandle) -> std::io::Result<ExportServer> {
+    let (port, token) = listen(app, serve)?;
+    Ok(ExportServer { port, token })
+}
+
+fn serve(stream: std::net::TcpStream, app: &AppHandle, token: &str) -> std::io::Result<()> {
+    const MAX_BODY: usize = 8192 * 8192 * 3 / 2;
+    stream.set_read_timeout(Some(Duration::from_secs(120)))?;
+    let _ = stream.set_nodelay(true);
+    let mut reader = std::io::BufReader::with_capacity(64 * 1024, stream.try_clone()?);
+    let mut out = stream;
+    let mut body = Vec::new();
+    while let Some(request) = read_request(&mut reader)? {
+        if request.length > MAX_BODY {
+            return write_head(&mut out, "413 Payload Too Large", &[("Content-Length", "0".into())], true);
+        }
+        body.clear();
+        body.reserve(request.length);
+        if (&mut reader).take(request.length as u64).read_to_end(&mut body)? != request.length {
+            return Ok(());
+        }
+        let (path, query) = request.path.split_once('?').unwrap_or((request.path.as_str(), ""));
+        let action = path.strip_prefix('/').and_then(|p| p.strip_prefix(token)).and_then(|p| p.strip_prefix('/')).unwrap_or("");
+        let number = |name: &str| query.split('&').find_map(|part| part.strip_prefix(name)?.strip_prefix('=')?.parse::<u64>().ok());
+        // `i`: frame index. `s`: slot of the shared memory that holds it, instead of the body of the request.
+        let answer: Result<Vec<u8>, String> = match (request.method.as_str(), action, number("i"), number("s")) {
+            ("OPTIONS", ..) | ("GET", "ping", ..) => Ok(Vec::new()),
+            ("GET", "frame", Some(index), None) => current(&app.state::<ExportState>()).map(|job| job.read(index)),
+            ("GET", "frame", Some(index), Some(slot)) => current(&app.state::<ExportState>()).and_then(|job| job.read_to_slot(index, slot as usize)),
+            ("POST", "frame", Some(index), None) => current(&app.state::<ExportState>()).and_then(|job| job.write(index, &mut body)).map(|_| Vec::new()),
+            ("POST", "frame", Some(index), Some(slot)) => current(&app.state::<ExportState>()).and_then(|job| job.write_from_slot(index, slot as usize)).map(|_| Vec::new()),
+            _ => {
+                write_head(&mut out, "404 Not Found", &[("Content-Length", "0".into())], request.close)?;
+                continue;
+            }
+        };
+        let (status, kind, content) = match answer {
+            Ok(content) => ("200 OK", "application/octet-stream", content),
+            Err(message) => ("409 Conflict", "text/plain; charset=utf-8", message.into_bytes()),
+        };
+        write_head(&mut out, status, &[("Content-Type", kind.into()), ("Content-Length", content.len().to_string())], request.close)?;
+        out.write_all(&content)?;
+        if request.close {
+            break;
+        }
+    }
+    Ok(())
+}
+
+/// IPC fallback: decoded NV12 frame `index`, or an empty buffer when the clip is finished.
 #[tauri::command]
-pub async fn export_read_frame(state: State<'_, ExportState>) -> Result<Response, String> {
+pub async fn export_read_frame(state: State<'_, ExportState>, index: u64) -> Result<Response, String> {
     let job = current(&state)?;
-    let frame = tauri::async_runtime::spawn_blocking(move || job.frames_rx.lock().ok().and_then(|rx| rx.recv().ok())).await.map_err(|e| e.to_string())?;
-    Ok(Response::new(frame.unwrap_or_default()))
+    let frame = tauri::async_runtime::spawn_blocking(move || job.read(index)).await.map_err(|e| e.to_string())?;
+    Ok(Response::new(frame))
 }
 
-/// Receives one graded RGBA frame (raw request body) and feeds the encoder.
+/// IPC fallback: receives one graded NV12 frame (raw request body, index in the `x-index` header).
 #[tauri::command]
 pub async fn export_write_frame(state: State<'_, ExportState>, request: Request<'_>) -> Result<u64, String> {
     let job = current(&state)?;
+    let index = request.headers().get("x-index").and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<u64>().ok()).ok_or("Image de rendu invalide.")?;
     let InvokeBody::Raw(bytes) = request.body() else { return Err("Image de rendu invalide.".into()) };
-    if bytes.len() != job.frame_bytes {
-        return Err("Dimensions de rendu incohérentes.".into());
-    }
-    let bytes = bytes.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        let mut guard = job.stdin.lock().map_err(|e| e.to_string())?;
-        let stdin = guard.as_mut().ok_or("L’encodage est terminé.")?;
-        stdin.write_all(&bytes).map_err(|_| format!("L’encodage s’est arrêté. {}", job.errors.lock().map(|e| e.clone()).unwrap_or_default()))?;
-        Ok(job.frames.fetch_add(1, Ordering::SeqCst) + 1)
-    })
-    .await
-    .map_err(|e| e.to_string())?
+    let mut bytes = bytes.clone();
+    tauri::async_runtime::spawn_blocking(move || job.write(index, &mut bytes)).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -397,7 +648,7 @@ pub async fn export_finish(state: State<'_, ExportState>) -> Result<String, Stri
     let result = {
         let job = job.clone();
         tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
-            job.stdin.lock().map_err(|e| e.to_string())?.take();
+            job.rendered.close();
             let decoded = job.decoder.lock().map_err(|e| e.to_string())?.wait().map_err(|e| e.to_string())?;
             let encoded = job.encoder.lock().map_err(|e| e.to_string())?.wait().map_err(|e| e.to_string())?;
             let log = job.errors.lock().map(|e| e.clone()).unwrap_or_default();
@@ -442,6 +693,73 @@ mod tests {
         assert!((crop[0] - 0.5625).abs() < 1e-9);
         let (w, h, _) = export_geometry(1921, 1081, 1, "original", "original").unwrap();
         assert_eq!((w, h), (1080, 1920));
+    }
+    #[test]
+    fn frames_are_read_by_index_until_the_end() {
+        let (queue, closed) = (Arc::new(FrameQueue::default()), Arc::new(AtomicBool::new(false)));
+        let producer = {
+            let (queue, closed) = (queue.clone(), closed.clone());
+            std::thread::spawn(move || {
+                for i in 0..10u8 {
+                    assert!(queue.push(vec![i], &closed));
+                }
+                queue.end();
+            })
+        };
+        // Two readers overlap, like the parallel requests of the webview.
+        let odd = {
+            let (queue, closed) = (queue.clone(), closed.clone());
+            std::thread::spawn(move || (0..5).map(|i| queue.take(i * 2 + 1, &closed).unwrap()[0]).collect::<Vec<_>>())
+        };
+        let even: Vec<u8> = (0..5).map(|i| queue.take(i * 2, &closed).unwrap()[0]).collect();
+        producer.join().unwrap();
+        assert_eq!((even, odd.join().unwrap()), (vec![0, 2, 4, 6, 8], vec![1, 3, 5, 7, 9]));
+        assert_eq!(queue.take(10, &closed), None);
+    }
+    #[test]
+    fn a_closed_export_releases_the_decoder() {
+        let (queue, closed) = (Arc::new(FrameQueue::default()), Arc::new(AtomicBool::new(false)));
+        let producer = {
+            let (queue, closed) = (queue.clone(), closed.clone());
+            std::thread::spawn(move || (0..100).take_while(|_| queue.push(vec![0], &closed)).count())
+        };
+        std::thread::sleep(Duration::from_millis(30));
+        closed.store(true, Ordering::SeqCst);
+        assert_eq!(producer.join().unwrap(), PREFETCH);
+    }
+    #[test]
+    fn rendered_frames_are_written_in_order() {
+        #[derive(Clone, Default)]
+        struct Sink(Arc<Mutex<Vec<u8>>>);
+        impl Write for Sink {
+            fn write(&mut self, data: &[u8]) -> std::io::Result<usize> {
+                self.0.lock().unwrap().extend_from_slice(data);
+                Ok(data.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let (sink, closed) = (Sink::default(), Arc::new(AtomicBool::new(false)));
+        let writer = Arc::new(FrameWriter::new(sink.clone()));
+        let threads: Vec<_> = [2u8, 0, 1].into_iter().map(|i| {
+            let (writer, closed) = (writer.clone(), closed.clone());
+            std::thread::spawn(move || writer.write(i as u64, &[i, i], &closed).unwrap())
+        }).collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+        assert_eq!(*sink.0.lock().unwrap(), vec![0, 0, 1, 1, 2, 2]);
+        assert!(writer.write(1, &[9], &closed).is_err());
+        writer.close();
+        assert!(writer.write(3, &[9], &closed).is_err());
+    }
+    #[test]
+    fn row_padding_is_removed() {
+        let mut frame = vec![1, 2, 0, 0, 3, 4, 0, 0, 5, 6, 0, 0];
+        assert_eq!(strip_rows(&mut frame, 4, 2), [1, 2, 3, 4, 5, 6]);
+        let mut frame = vec![1, 2, 3, 4];
+        assert_eq!(strip_rows(&mut frame, 4, 4), [1, 2, 3, 4]);
     }
     #[test]
     fn audio() {

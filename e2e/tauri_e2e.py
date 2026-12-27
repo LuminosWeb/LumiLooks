@@ -176,17 +176,16 @@ try:
     wait(lambda: 'détection' not in driver.find_element(By.CSS_SELECTOR, '#export-encoder button').text, 20)
     time.sleep(0.5)
     shot('08-export-video')
-    est = driver.find_element(By.CSS_SELECTOR, '#export-estimate strong').text
-    has_engine_line = js("return !!document.querySelector('#export-engine')")
+    est = driver.find_element(By.CSS_SELECTOR, '#export-estimate').text
     br = driver.find_element(By.CSS_SELECTOR, '#export-bitrate input')
     br.send_keys(Keys.CONTROL, 'a'); br.send_keys('3000'); br.send_keys(Keys.ENTER)
     time.sleep(0.3)
-    est2 = driver.find_element(By.CSS_SELECTOR, '#export-estimate strong').text
+    est2 = driver.find_element(By.CSS_SELECTOR, '#export-estimate').text
     check('Débit kbit/s + taille estimée qui suit le débit', est != est2 and 'Mo' in est2, f'{est} → {est2}')
     driver.find_element(By.CSS_SELECTOR, '#export-encoder button').click(); time.sleep(0.3)
     opts_text = [o.text for o in driver.find_elements(By.CSS_SELECTOR, '.ll-option')]
     driver.find_element(By.CSS_SELECTOR, '.ll-option').click()
-    check('Choix CPU / GPU sans la ligne « Encodage : GPU NVIDIA · NVENC »', not has_engine_line and any('CPU' in t for t in opts_text) and any('GPU' in t for t in opts_text), ' | '.join(opts_text))
+    check('Choix processeur / carte graphique', any('Processeur' in t for t in opts_text) and any('Carte graphique' in t for t in opts_text), ' | '.join(opts_text))
     mp4 = os.path.join(OUT, 'export.mp4')
     js("window.__lumilooksNextSavePath=arguments[0]", mp4)
     driver.find_element(By.CSS_SELECTOR, '#export-confirm').click()
